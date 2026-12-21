@@ -6,6 +6,7 @@
     "slots": [
       "head"
     ],
+    "power": 1,
     "source": "https://trello.com/c/CDra6wxv"
   },
   {
@@ -15,6 +16,7 @@
     "slots": [
       "torso"
     ],
+    "power": 2,
     "source": "https://trello.com/c/wRFkcIrQ"
   },
   {
@@ -24,6 +26,7 @@
     "slots": [
       "torso"
     ],
+    "power": 1,
     "source": "https://trello.com/c/uwvt7o5Q"
   },
   {
@@ -33,6 +36,7 @@
     "slots": [
       "torso"
     ],
+    "power": 1,
     "source": "https://trello.com/c/QbsCEykC"
   },
   {
@@ -43,6 +47,8 @@
       "l_eye",
       "r_eye"
     ],
+    "power": 2,
+    "pair": "Immune to Blindness and Darkness.",
     "source": "https://trello.com/c/MlGmGgTm"
   },
   {
@@ -52,6 +58,7 @@
     "slots": [
       "torso"
     ],
+    "power": 2,
     "source": "https://trello.com/c/dwjAWukr"
   },
   {
@@ -62,6 +69,7 @@
       "r_arm",
       "l_arm"
     ],
+    "power": 2,
     "source": "https://trello.com/c/O37Pei5F"
   },
   {
@@ -71,6 +79,7 @@
     "slots": [
       "head"
     ],
+    "power": 2,
     "source": "https://trello.com/c/SuQrBayY"
   },
   {
@@ -81,6 +90,7 @@
       "l_hand",
       "r_hand"
     ],
+    "power": 2,
     "source": "https://trello.com/c/w2Yv4qDc"
   },
   {
@@ -90,6 +100,7 @@
     "slots": [
       "torso"
     ],
+    "power": 2,
     "source": "https://trello.com/c/LtL7OaR5"
   },
   {
@@ -99,6 +110,7 @@
     "slots": [
       "head"
     ],
+    "power": 2,
     "source": "https://trello.com/c/RRI8NHK4"
   },
   {
@@ -109,6 +121,8 @@
       "l_eye",
       "r_eye"
     ],
+    "power": 2,
+    "pair": "Range increases to 24 blocks.",
     "source": "https://trello.com/c/HPzIXoCZ"
   },
   {
@@ -118,6 +132,7 @@
     "slots": [
       "torso"
     ],
+    "power": 1,
     "source": "https://trello.com/c/4RPhUdKr"
   },
   {
@@ -127,6 +142,7 @@
     "slots": [
       "head"
     ],
+    "power": 1,
     "source": "https://trello.com/c/ETdB0shy"
   },
   {
@@ -137,6 +153,8 @@
       "l_arm",
       "r_arm"
     ],
+    "power": 1,
+    "pair": "Also shows the target's armor.",
     "source": "https://trello.com/c/YTZ84W01"
   },
   {
@@ -149,6 +167,8 @@
       "l_leg",
       "r_leg"
     ],
+    "power": 2,
+    "pair": "Reach bonus increases to 0.75 blocks.",
     "source": "https://trello.com/c/l1dvmDTf"
   },
   {
@@ -159,6 +179,8 @@
       "l_leg",
       "r_leg"
     ],
+    "power": 2,
+    "pair": "Movement speed bonus increases to 30%.",
     "source": "https://trello.com/c/Usud7dnG"
   },
   {
@@ -169,6 +191,8 @@
       "l_eye",
       "r_eye"
     ],
+    "power": 1,
+    "pair": "Stronger zoom.",
     "source": "https://trello.com/c/XLMUbUyN"
   },
   {
@@ -178,6 +202,7 @@
     "slots": [
       "torso"
     ],
+    "power": 2,
     "source": "https://trello.com/c/8ASCDLXA"
   },
   {
@@ -187,6 +212,7 @@
     "slots": [
       "head"
     ],
+    "power": 1,
     "source": "https://trello.com/c/TnSGSFte"
   },
   {
@@ -199,6 +225,8 @@
       "l_leg",
       "r_leg"
     ],
+    "power": 1,
+    "pair": "+15% mining speed. +25% swim speed.",
     "source": "https://trello.com/c/aXEd9YlZ"
   },
   {
@@ -208,6 +236,7 @@
     "slots": [
       "head"
     ],
+    "power": 1,
     "source": "https://trello.com/c/bHMStfNB"
   },
   {
@@ -217,6 +246,7 @@
     "slots": [
       "torso"
     ],
+    "power": 3,
     "source": "https://trello.com/c/22YSiCpR"
   },
   {
@@ -233,6 +263,7 @@
     "slots": [
       "head"
     ],
+    "power": 3,
     "source": "https://trello.com/c/Dl0ZlNgr"
   },
   {
@@ -242,6 +273,7 @@
     "slots": [
       "torso"
     ],
+    "power": 2,
     "source": "https://trello.com/c/CtHIcvvL"
   },
   {
@@ -254,6 +286,8 @@
       "l_leg",
       "r_leg"
     ],
+    "power": 2,
+    "pair": "Knockback resistance increases to 35%.",
     "source": "https://trello.com/c/AsoDjATU"
   },
   {
@@ -263,6 +297,7 @@
     "slots": [
       "head"
     ],
+    "power": 2,
     "source": "https://trello.com/c/BYr4EvIX"
   },
   {
@@ -273,6 +308,8 @@
       "l_eye",
       "r_eye"
     ],
+    "power": 2,
+    "pair": "Also reveals ender chests and shulker boxes.",
     "source": "https://trello.com/c/YCvfaony"
   },
   {
@@ -283,6 +320,8 @@
       "l_arm",
       "r_arm"
     ],
+    "power": 2,
+    "pair": "Burn lasts 4 seconds.",
     "source": "https://trello.com/c/cb6YMQcV"
   },
   {
@@ -292,6 +331,7 @@
     "slots": [
       "torso"
     ],
+    "supply": 6,
     "source": "https://trello.com/c/eWZ0bbp9"
   },
   {
@@ -301,6 +341,7 @@
     "slots": [
       "torso"
     ],
+    "power": 2,
     "source": "https://trello.com/c/J7mIAJBk"
   },
   {
@@ -311,6 +352,8 @@
       "l_hand",
       "r_hand"
     ],
+    "power": 1,
+    "pair": "Bows and crossbows draw 25% faster.",
     "source": "https://trello.com/c/LlydZM9V"
   },
   {
@@ -320,6 +363,7 @@
     "slots": [
       "head"
     ],
+    "power": 2,
     "source": "https://trello.com/c/DPfuNx4h"
   },
   {
@@ -329,6 +373,7 @@
     "slots": [
       "head"
     ],
+    "power": 2,
     "source": "https://trello.com/c/Hl0BvdkF"
   },
   {
@@ -339,6 +384,8 @@
       "l_arm",
       "r_arm"
     ],
+    "power": 2,
+    "pair": "Shields stay disabled for 8 seconds.",
     "source": "https://trello.com/c/PhUcqSm2"
   },
   {
@@ -348,6 +395,7 @@
     "slots": [
       "torso"
     ],
+    "power": 2,
     "source": "https://trello.com/c/LocPBNHp"
   },
   {
@@ -357,6 +405,7 @@
     "slots": [
       "torso"
     ],
+    "power": 2,
     "source": "https://trello.com/c/tR9C6LVw"
   },
   {
@@ -366,6 +415,7 @@
     "slots": [
       "head"
     ],
+    "power": 1,
     "source": "https://trello.com/c/sNUnBIub"
   },
   {
@@ -375,6 +425,7 @@
     "slots": [
       "torso"
     ],
+    "supply": 3,
     "source": "https://trello.com/c/hxzGpMaN"
   }
 ]

@@ -4,7 +4,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 public final class ImplantCatalog {
-    public record Definition(String id, String name, String description, List<String> slots, String source) {
+    public record Definition(String id, String name, String description, List<String> slots, String source, int power, int supply, String pair) {
         public boolean fits(BodySlot slot) { return slots.contains(slot.id()); }
         public boolean placeholder() { return slots.isEmpty(); }
     }
