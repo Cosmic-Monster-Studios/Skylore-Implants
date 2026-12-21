@@ -59,7 +59,8 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
         int modelScale=(int)(Math.max(18,Math.min(68,(h-185)/2.1f))*(.6f+.4f*zoom));
         if(minecraft.player!=null){
             int half=(int)(modelScale*.95f);
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g,center-half,modelBottom-modelScale*2,center+half,modelBottom,modelScale,.0625f,center-mx,modelBottom-modelScale*1.3f-my,minecraft.player);
+            // Takes absolute mouse coordinates; the Y shift moves the look origin from the box centre up toward the head.
+            InventoryScreen.renderEntityInInventoryFollowsMouse(g,center-half,modelBottom-modelScale*2,center+half,modelBottom,modelScale,.0625f,mx,my+modelScale*.3f,minecraft.player);
         }
         g.drawString(font,"BODY / "+countInstalled()+" OF 10",x+13,y+40,0xff76aab4,false);
         int rx=x+leftWidth+10;
