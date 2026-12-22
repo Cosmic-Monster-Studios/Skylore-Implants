@@ -103,7 +103,7 @@ display. The packaged jar was built but not installed or loaded in a game.
 ## Build and unit tests
 
 `gradlew :neoforge:build` succeeds and produces `skylore-implants-neoforge-0.3.0+1.21.1.jar`.
-`ImplantLoadoutTest`: 12 tests, 0 failures. `SurgeryTest`: 5 tests, 0 failures.
+`ImplantLoadoutTest`: 17 tests, 0 failures. `SurgeryTest`: 5 tests, 0 failures.
 
 ## A world saved by 0.2.0
 
@@ -130,8 +130,8 @@ implant could be removed. The unknown entry stayed in the saved data.
 Run while the features were written, on the same kind of setup.
 
 - At a full meter the next Install button is disabled. With the client's own check temporarily removed,
-  the button could be clicked and the server refused the install. A Power
-  Core raises the supply to 18; removing it shows red over the limit and returns the core.
+  the button could be clicked and the server refused the install.
+  A Power Core raises the supply to 18; removing it shows red over the limit and returns the core.
 - Item and chamber tooltips show power, pair and set lines. The meter and warning fit at GUI scale 4.
 - Pairs seen working: Bio Optic Eye, Digital Retina, Holo Display Arm, Hydraulic Limbs, Hyper Legs,
   Hyper Vision Lens, Mech Tendons, Nano Weave Muscle, Optic Enhancer, Plasma Pulse Arm, and Pulse Wrist
@@ -152,7 +152,7 @@ Run on the same kind of setup while the features were written.
 | `/clear` during an install, or the chamber broken | nothing installed |
 | removal with a full survival inventory | the implant dropped with its custom name |
 | enchanted implant | enchantment intact after install, server restart and removal |
-| sounds | with temporary logging in the server, the start, pulse, finish and cancel sounds were played once each at the expected moments |
+| sounds | with temporary logging in the server, each sound was played at the expected moments: start, finish and cancel once each, the pulse 4 times per install and 2 per removal |
 
 In creative with a full inventory a removed implant is dropped, and vanilla then discards it when the
 player picks it up.
@@ -175,7 +175,9 @@ A second client watched from outside the chamber.
 
 - The hover preview did not appear on the player in the world; the implant did once installed.
 - The start, grindstone and finish sounds showed as subtitles (there is no audio device).
-- Sparks showed, but faintly: a few small particles, seen at one pulse of the captured install.
+- Sparks from the front (20 fps captures): white cross-shaped sparks at the body part, through the glass and
+  just beside the chamber, one to a few at a time and gone within about a quarter of a second. All four pulses
+  of a torso install and both of a removal were visible; in a head install three were clear and one barely showed.
 - Servo Motor Arm against a raised shield: the shield's cooldown lasted 4.9 s with one arm and 7.9 s
   with a pair, measured from screen recordings.
 
@@ -189,7 +191,11 @@ install and 20 after a removal, and will see 14 synced values on the chamber men
 
 - The packaged jar, a production client or server, and any modpack.
 - Sounds by ear, and the cancel sound as heard by a second player.
-- A second player's view of a removal, or of sparks from any angle but the front.
+- A second player's view of sparks from any angle but the front, and a removal's sounds at a second player.
+- Extra or forged button presses from a modified client, apart from a double-click and forced installs at full
+  power and over the limit.
+- Restoring armour and implants when drawing the chamber view throws (code reading only).
+- Six of the eight back implants by eye (only Nano Processor and Cybernetic Spine were looked at).
 - A real account cape, and an elytra.
 - Surgery across a dimension change.
 - Bow draw speed with the Pulse Wrist (only a crossbow was tried).
