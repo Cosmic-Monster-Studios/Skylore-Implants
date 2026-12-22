@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.blockentity.*;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -28,8 +29,15 @@ public final class ChamberRenderer implements BlockEntityRenderer<ChamberEntity>
         }catch(IOException e){throw new ExceptionInInitializerError(e);}
     }
     @Override public void render(ChamberEntity be,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
+        if(be.isRemoved())return; // the level renderer keeps an unloaded one until it has rebuilt that part of the world
         pose.pushPose();pose.translate(.5,0,.5);
         pose.mulPose(Axis.YP.rotationDegrees(180-be.getBlockState().getValue(ChamberBlock.FACING).toYRot()));
+        // Before the chamber's own quads: its glass writes depth and would hide them.
+        var scene=SurgeryScene.in(be,partial);
+        for(boolean back:new boolean[]{false,true}){
+            if(scene!=null&&scene.back()==back){var patient=be.patient();SurgeryArms.draw(pose,buffers,light,scene,patient==null?1:patient.getScale());}
+            else SurgeryArms.drawParked(pose,buffers,light,back);
+        }
         float closed=Mth.lerp(partial,be.previousDoor,be.door),opened=1-closed*closed*(3-2*closed);
         for(var cube:CUBES){
             pose.pushPose();pose.translate(cube.slide[0]*opened,cube.slide[1]*opened,cube.slide[2]*opened);
@@ -44,4 +52,6 @@ public final class ChamberRenderer implements BlockEntityRenderer<ChamberEntity>
         pose.popPose();
     }
     @Override public boolean shouldRenderOffScreen(ChamberEntity be){return true;}
+    /** Two blocks high: with the default of one, the chamber vanishes for someone close by who looks at its top. */
+    @Override public AABB getRenderBoundingBox(ChamberEntity be){return new AABB(be.getBlockPos()).expandTowards(0,1,0);}
 }

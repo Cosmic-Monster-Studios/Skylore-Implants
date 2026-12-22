@@ -13,6 +13,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
@@ -41,5 +42,6 @@ public final class AugmentClient {
             p.displayClientMessage(Component.literal(target.getName().getString()+"  "+String.format(java.util.Locale.ROOT,"%.1f / %.1f HP",target.getHealth(),target.getMaxHealth())
                 +(ImplantEffects.pair(p,"holo_display_arm")?"  "+target.getArmorValue()+" armor":"")),true);
     }
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){ImplantData.client=new CompoundTag();ImplantData.clearWorn();}
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){ImplantData.client=new CompoundTag();ImplantData.clearWorn();ChamberEntity.forgetOperating();}
+    @SubscribeEvent public static void unload(LevelEvent.Unload e){if(e.getLevel().isClientSide())ChamberEntity.forgetOperating();}
 }

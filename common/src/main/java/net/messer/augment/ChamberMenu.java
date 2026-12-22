@@ -33,8 +33,11 @@ public final class ChamberMenu extends AbstractContainerMenu {
         for(var s:BodySlot.values()) { int i=implants.get(s.ordinal())-1; if(i>=0 && i<ImplantCatalog.ALL.size()) out.put(s,ImplantCatalog.ALL.get(i).id()); }
         return out;
     }
+    /** Null if it is gone. */
+    private ChamberEntity chamber(Player p) { return p.level().getBlockEntity(pos) instanceof ChamberEntity be?be:null; }
     @Override public boolean stillValid(Player p) {
-        return p.isAlive() && p.level().getBlockEntity(pos) instanceof ChamberEntity be && be.owns(p) && p.distanceToSqr(pos.getX()+.5,pos.getY(),pos.getZ()+.5)<4;
+        var be=chamber(p);
+        return p.isAlive() && be!=null && be.owns(p) && p.distanceToSqr(pos.getX()+.5,pos.getY(),pos.getZ()+.5)<4;
     }
     @Override public boolean clickMenuButton(Player player,int button) {
         if(!(player instanceof ServerPlayer p)||!stillValid(p)||operation.busy()) return false;
@@ -48,6 +51,7 @@ public final class ChamberMenu extends AbstractContainerMenu {
             if(installSource(p,selectedSlot,ImplantCatalog.ALL.get(button-32))<0) return false;
             if(!operation.start(Surgery.Op.INSTALL,selectedSlot,button-32)) return false;
         } else return false;
+        chamber(p).beginSurgery(p,operation); // stillValid found it
         sound(p,SoundEvents.PISTON_EXTEND,.4f,1.6f); syncSurgery(); broadcastChanges(); return true;
     }
     /** Inventory index of the item that would be installed, or -1 if fit, occupancy, power or ownership fails. */
@@ -62,8 +66,11 @@ public final class ChamberMenu extends AbstractContainerMenu {
         if(event==Surgery.Event.SEAT) sound(p,SoundEvents.IRON_TRAPDOOR_CLOSE,.4f,1.4f);
         else if(event==Surgery.Event.PULSE) sound(p,SoundEvents.GRINDSTONE_USE,.25f,1.8f);
         else if(event==Surgery.Event.DONE) {
-            if(finish(p)) sound(p,SoundEvents.BEACON_POWER_SELECT,.5f,1.5f);
+            boolean done=finish(p);
+            if(done) sound(p,SoundEvents.BEACON_POWER_SELECT,.5f,1.5f);
             else sound(p,SoundEvents.PISTON_CONTRACT,.4f,.8f);
+            var be=chamber(p);
+            if(be!=null) be.endSurgery(done);
             operation.clear();
         }
         syncSurgery();
@@ -100,6 +107,7 @@ public final class ChamberMenu extends AbstractContainerMenu {
         if(p.level().isClientSide) return;
         // Cancel before looking at the chamber: it may already have released a dead or departed player, or be gone.
         if(operation.busy()) { operation.clear(); syncSurgery(); sound(p,SoundEvents.PISTON_CONTRACT,.4f,.8f); }
-        if(p.level().getBlockEntity(pos) instanceof ChamberEntity be && be.owns(p)) be.release();
+        var be=chamber(p);
+        if(be!=null && be.owns(p)) { be.endSurgery(false); be.release(); }
     }
 }
