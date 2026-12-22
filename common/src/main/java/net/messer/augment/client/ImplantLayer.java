@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import java.io.*;
@@ -29,6 +30,8 @@ public final class ImplantLayer extends RenderLayer<AbstractClientPlayer,PlayerM
     private static final Map<String,Optional<Model>> MODELS=new HashMap<>();
     /** Arm implants are drawn for 4-wide arms; slim arms are 3 wide with the same inner edge. */
     private static final float SLIM=.75f;
+    /** When set, drawn instead of the synced implants. Only the chamber view sets it, around its own draw. */
+    static CompoundTag override;
 
     public ImplantLayer(RenderLayerParent<AbstractClientPlayer,PlayerModel<AbstractClientPlayer>> parent){super(parent);}
 
@@ -47,6 +50,15 @@ public final class ImplantLayer extends RenderLayer<AbstractClientPlayer,PlayerM
         }catch(IOException|RuntimeException e){return Optional.empty();}
     }
 
+    /** Whether this implant sits on the back in this slot; false if there is no model. */
+    static boolean onBack(String implantId,String slotId){
+        var model=MODELS.computeIfAbsent(implantId,ImplantLayer::load).orElse(null);
+        var slot=model==null?null:model.slots.get(slotId);
+        if(slot==null)return false;
+        float z=0;for(var q:slot.quads)for(var v:q.v)z+=v[2];
+        return z/(slot.quads.size()*4)>1.5f/16;
+    }
+
     private ModelPart part(String name){
         var m=getParentModel();
         return switch(name){
@@ -58,7 +70,7 @@ public final class ImplantLayer extends RenderLayer<AbstractClientPlayer,PlayerM
 
     @Override public void render(PoseStack pose,MultiBufferSource buffers,int light,AbstractClientPlayer player,float limbSwing,float limbSwingAmount,float partial,float age,float yaw,float pitch){
         if(player.isInvisible())return;
-        var worn=ImplantData.worn(player.getUUID());
+        var worn=override!=null?override:ImplantData.worn(player.getUUID());
         if(worn.isEmpty())return;
         boolean slim=player.getSkin().model()==PlayerSkin.Model.SLIM;
         int overlay=LivingEntityRenderer.getOverlayCoords(player,0);

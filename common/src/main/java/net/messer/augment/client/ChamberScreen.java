@@ -4,7 +4,7 @@ import net.messer.augment.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -13,6 +13,9 @@ import java.util.*;
 
 public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
     private BodySlot selected=BodySlot.HEAD;
+    /** The part the player chose to look at; null is the full body. */
+    private BodySlot view;
+    private final ChamberModelView model=new ChamberModelView();
     private int page,leftWidth,rows;
     private long openedAt;
     private final List<Button> installButtons=new ArrayList<>();
@@ -32,7 +35,7 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
         BodySlot[] displayOrder={BodySlot.HEAD,BodySlot.TORSO,BodySlot.R_EYE,BodySlot.L_EYE,BodySlot.R_ARM,BodySlot.L_ARM,BodySlot.R_HAND,BodySlot.L_HAND,BodySlot.R_LEG,BodySlot.L_LEG};
         for(int i=0;i<displayOrder.length;i++){
             var s=displayOrder[i];int x=leftPos+10+(i%2)*(leftWidth-20)/2,y=slotY+(i/2)*19;
-            addRenderableWidget(Button.builder(Component.literal((s==selected?"> ":"")+s.label),b->{selected=s;page=0;widgets();}).bounds(x,y,(leftWidth-24)/2,17).build());
+            addRenderableWidget(Button.builder(Component.literal((s==selected?"> ":"")+s.label),b->{view=view==s?null:s;selected=s;page=0;widgets();}).bounds(x,y,(leftWidth-24)/2,17).build());
         }
         var list=choices();page=Mth.clamp(page,0,Math.max(0,(list.size()-1)/rows));
         for(int i=0;i<rows && page*rows+i<list.size();i++) {
@@ -47,6 +50,27 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
     }
     private int owned(String id){int n=0;for(var s:minecraft.player.getInventory().items)if(s.is(Augment.IMPLANTS.get(id).get()))n+=s.getCount();return n;}
     private boolean canInstall(ImplantCatalog.Definition d){return ImplantLoadout.canInstall(menu.loadout(),selected,d.id());}
+    /** The row under the mouse on this page, its Install button included, or -1. */
+    private int hoveredRow(int mx,int my){
+        if(mx<leftPos+leftWidth+8 || mx>=leftPos+imageWidth-9 || my<topPos+57)return -1;
+        int row=(my-topPos-57)/34;
+        return row<rows&&page*rows+row<choices().size()?row:-1;
+    }
+    /** Aims the model and returns the implants to draw: the worn ones, plus the one being installed or hovered. */
+    private CompoundTag aim(int mx,int my){
+        var worn=new CompoundTag();menu.loadout().forEach((s,id)->worn.putString(s.id(),id));
+        int op=menu.surgery.get(0),row=hoveredRow(mx,my);
+        BodySlot focus=view;String shown=null;
+        if(op!=Surgery.Op.NONE.ordinal()){
+            focus=BodySlot.values()[menu.surgery.get(1)];
+            int index=menu.surgery.get(3);
+            if(index>=0&&index<ImplantCatalog.ALL.size())shown=ImplantCatalog.ALL.get(index).id();
+        } else if(row>=0){focus=selected;shown=choices().get(page*rows+row).id();}
+        // A removal keeps showing its implant until the server takes it out.
+        if(shown!=null && op!=Surgery.Op.REMOVE.ordinal())worn.putString(focus.id(),shown);
+        model.focus(focus,shown!=null&&ImplantLayer.onBack(shown,focus.id()));
+        return worn;
+    }
     @Override protected void containerTick(){super.containerTick();var list=choices();for(int i=0;i<installButtons.size();i++)installButtons.get(i).active=installed()<0&&owned(list.get(page*rows+i).id())>0&&canInstall(list.get(page*rows+i));remove.active=installed()>=0;}
     @Override protected void renderBg(GuiGraphics g,float delta,int mx,int my){
         int x=leftPos,y=topPos,w=imageWidth,h=imageHeight;
@@ -56,17 +80,15 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
         var loadout=menu.loadout();int draw=ImplantLoadout.draw(loadout),supply=ImplantLoadout.supply(loadout);
         String power="POWER "+draw+" / "+supply;int powerColor=draw>supply?0xffff6b6b:draw==supply?0xffffc857:0xff64e8d3,powerX=x+w-10-font.width(power);
         g.drawString(font,power,powerX,y+11,powerColor,false);g.fill(powerX,y+24,x+w-10,y+26,powerColor);
-        int center=x+leftWidth/2, modelBottom=y+h-139;
-        g.fill(x+10,y+37,x+leftWidth-10,y+h-130,0xff10222c);
-        for(int line=y+39;line<y+h-130;line+=10)g.fill(x+11,line,x+leftWidth-11,line+1,0xff15303c);
+        int panelBottom=y+h-130;
+        g.fill(x+10,y+37,x+leftWidth-10,panelBottom,0xff10222c);
+        for(int line=y+39;line<panelBottom;line+=10)g.fill(x+11,line,x+leftWidth-11,line+1,0xff15303c);
         float zoom=Mth.clamp((System.currentTimeMillis()-openedAt)/650f,0,1);zoom=zoom*zoom*(3-2*zoom);
-        int modelScale=(int)(Math.max(18,Math.min(68,(h-185)/2.1f))*(.6f+.4f*zoom));
-        if(minecraft.player!=null){
-            int half=(int)(modelScale*.95f);
-            // Takes absolute mouse coordinates; the Y shift moves the look origin from the box centre up toward the head.
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g,center-half,modelBottom-modelScale*2,center+half,modelBottom,modelScale,.0625f,mx,my+modelScale*.3f,minecraft.player);
-        }
+        float modelScale=Math.max(18,Math.min(68,(h-185)/2.1f))*(.6f+.4f*zoom);
+        if(minecraft.player!=null)model.render(g,x+10,y+37,x+leftWidth-10,panelBottom,modelScale,mx,my,minecraft.player,aim(mx,my));
+        g.pose().pushPose();g.pose().translate(0,0,300); // over the model
         g.drawString(font,"BODY / "+countInstalled()+" OF 10",x+13,y+40,0xff76aab4,false);
+        g.pose().popPose();
         int rx=x+leftWidth+10;
         String current=installed()>=0?ImplantCatalog.ALL.get(installed()).name():"Empty";
         g.drawString(font,font.plainSubstrByWidth(selected.label.toUpperCase(Locale.ROOT)+" / "+current,w-leftWidth-20),rx,y+38,0xff64e8d3,false);
@@ -93,15 +115,13 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
     @Override protected void renderLabels(GuiGraphics g,int x,int y){}
     @Override public void render(GuiGraphics g,int mx,int my,float delta){
         renderBackground(g,mx,my,delta);super.render(g,mx,my,delta);
-        var list=choices();
-        if(mx>=leftPos+leftWidth+8 && mx<leftPos+imageWidth-64){int row=(my-topPos-57)/34;
-            if(my>=topPos+57 && row>=0&&row<rows&&page*rows+row<list.size()){
-                var d=list.get(page*rows+row);var text=new ArrayList<net.minecraft.util.FormattedCharSequence>();
-                text.add(Component.literal(d.name()).withStyle(net.minecraft.ChatFormatting.AQUA).getVisualOrderText());
-                for(String line:d.description().split("\n"))if(!line.isBlank())text.addAll(font.split(Component.literal(line),Math.min(230,width-30)));
-                for(var line:Augment.powerLines(d))text.addAll(font.split(line,Math.min(230,width-30)));
-                g.renderTooltip(font,text,mx,my);
-            }
+        int row=hoveredRow(mx,my);
+        if(row>=0 && mx<leftPos+imageWidth-64){
+            var d=choices().get(page*rows+row);var text=new ArrayList<net.minecraft.util.FormattedCharSequence>();
+            text.add(Component.literal(d.name()).withStyle(net.minecraft.ChatFormatting.AQUA).getVisualOrderText());
+            for(String line:d.description().split("\n"))if(!line.isBlank())text.addAll(font.split(Component.literal(line),Math.min(230,width-30)));
+            for(var line:Augment.powerLines(d))text.addAll(font.split(line,Math.min(230,width-30)));
+            g.renderTooltip(font,text,mx,my);
         }
     }
     @Override public boolean isPauseScreen(){return false;}
