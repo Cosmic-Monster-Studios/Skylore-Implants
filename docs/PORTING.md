@@ -34,7 +34,7 @@ NeoForge 1.20.2 and later run mods on official Mojang names, so the mixin config
 
 ## Watching a surgery
 
-The server runs the surgery in the chamber menu. So that others can see it, `ChamberEntity` puts a `surgery` compound (operation, slot, elapsed ticks, implant index, how the last one ended, patient UUID) in its update tag. It is always there, because clients ignore an empty tag. It is never saved: a surgery does not survive the menu that runs it. The client counts the ticks itself between messages (`WatchedSurgery`) and holds at the last tick until the server says how it ended, so both sides must agree on the timings; raise the network version when they change.
+The server runs the surgery in the chamber menu. So that others can see it, `ChamberEntity` puts a `surgery` compound (operation, slot, elapsed ticks, implant index, how the last one ended, patient UUID) in its update tag. The compound is always there, because clients ignore an empty tag; the patient's UUID is in it only while a surgery runs. It is never saved: a surgery does not survive the menu that runs it. The client counts the ticks itself between messages (`WatchedSurgery`) and holds at the last tick until the server says how it ended, so both sides must agree on the timings; raise the network version when they change.
 
 The robot arms are computed in `ArmRig`, placed by `SurgeryScene` and drawn by `SurgeryArms`, from both the chamber's block renderer and the chamber screen. `ChamberRenderer.getRenderBoundingBox`, which makes the chamber two blocks high for culling, overrides a NeoForge extension method; a port must replace it.
 

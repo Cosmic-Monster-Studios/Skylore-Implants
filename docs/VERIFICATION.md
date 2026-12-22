@@ -256,12 +256,13 @@ Frame recordings, mostly at GUI scale 2 with the wide skin.
 | --- | --- |
 | install and removal | Power Core, Cybernetic Spine, Cyber Arm on each arm, Hyper Legs on the left leg |
 | Bio Optic Eye | install on each eye, removal from the left eye |
-| GUI scale 4 | slim skin: Cyber Arm install on each arm and removal from the right, Power Core and Bio Optic Eye installs; Cybernetic Spine install and removal |
+| GUI scale 4, slim skin | Cyber Arm install on each arm and removal from the right, Power Core install; a Bio Optic Eye install, checked by one screenshot |
+| GUI scale 4, Cybernetic Spine | install and removal |
 | `/clear` mid-install | no flash, the claw took the implant away; buttons usable again |
 | Escape mid-install | item kept |
 | Hide Lightning Flashes on | no flash |
 | player scale 0.5 | arms and implant line up |
-| shaking, progress bar | the patient shook only after bursts; the bar never went backwards (client at 30 fps) |
+| shaking, progress bar | the patient shook only after bursts, judged on the frames the scan line did not cross; the bar never went backwards (client at 30 fps) |
 
 Most of these were recorded before the last changes to the arms' paths and tools, and were not all repeated.
 
@@ -272,7 +273,8 @@ Most of these were recorded before the last changes to the arms' paths and tools
 | Power Core from the front; Cybernetic Spine through a side window | install and removal visible, sparks at every burst, flash, arms park |
 | chamber facing each of the four directions | patient faces the door, arms on the right sides |
 | second player logs in, or teleports from 1500 blocks away, about halfway through | arms within 2 to 3 ticks of the patient's screen |
-| Escape, `/kill` or `/kick` early, midway and late in an install | arms fold, no implant left behind, item still owned |
+| Escape, `/kill` or `/kick` early, midway and late in an install | arms fold, no implant left behind |
+| the item after Escape or `/kick` | still owned |
 | `/clear` mid-install | no flash, the claw takes the implant away |
 | patient teleported 20 blocks away | arms fold empty, nothing beside the patient |
 | chamber broken mid-surgery | everything gone at once, no dropped implant |
@@ -287,11 +289,38 @@ Apart from the teleport, the rows down to the diamond armor (and the single play
 the last changes: the front elbows' depth, how the patient is turned to the door, and how the patient's size is remembered.
 Several also ran before a dead patient's implant and a broken or unloaded chamber stopped being drawn.
 
+## Cancelled removal and sounds
+
+Run afterwards on the same packaged jar, with a second client watching from the front. The server was slowed
+to `/tick rate 4` for each surgery, so that a key press and a sound could be placed to about a tick.
+
+| Removal of a Power Core, 36 ticks | Observed |
+| --- | --- |
+| Escape at about tick 11 (twice), 21 and 31 | arms fold, no flash, Power Core still installed, no item given |
+| the implant during those folds | at 11 and 21 it had not left the body; at 31 it was partly pulled off (drawn smaller) and grew back over the 10 fold ticks |
+| `/kill` at about tick 21, immediate respawn | the body is gone at once, so there is nothing to settle onto; arms fold empty, no flash; Power Core still installed, no item given |
+
+Sounds were read from the second client's subtitles, with no audio device. Ticks are from the time since the
+click, to within about one.
+
+| Surgery | Subtitles, at tick |
+| --- | --- |
+| install | Piston moves (start) 0; Trapdoor closes (seat) 34; Grindstone used 36, 42, 48, 54; Beacon power selected (finish) 60 |
+| removal | Piston moves (start) 0; Grindstone used 12, 18, 24; Beacon power selected (finish) 36 |
+| cancelled removals | Piston moves again at the cancel, and no grindstone after it |
+
+Start and cancel share the subtitle "Piston moves", and repeated grindstones stay one line; each was told
+apart by the line appearing or turning bright again.
+
 ## Seen and left as is
 
 - A held item and the idle arm sway poke through the chamber walls.
+- The doors play their closing animation for anyone who first sees a closed chamber.
+- A cancel just before a spark burst can still draw that burst for a watcher, without its sound: seen in one of
+  the two removals cancelled at about tick 11 (the burst is at 12).
 - At player scale 1.1 the patient crouches and the arms aim at a standing body.
-- On shrunk or enlarged players an elbow can flip over in one frame (found in a temporary unit sweep, not in game).
+- On shrunk or enlarged players an elbow can flip over in one frame. Found on a cancelled install, in a
+  temporary unit sweep made before the last changes to the arms' paths and not repeated; not seen in game.
 - With slim arms the claw can be about half a pixel off.
 
 ## Automated testing
@@ -302,7 +331,10 @@ but the suite must now wait 70 ticks after an install and 46 after a removal bef
 ## Not verified
 
 - A normal (non-development) client or server installation, and any modpack.
-- Sounds by ear, including the new one when an implant seats.
+- Sounds by ear, including the new one when an implant seats, and their volume and pitch.
+- The exact tick of each sound, and the cancel sound of an install.
+- A refused removal in the game: nothing ordinary changes the slot during a removal. Only how the arms put the
+  implant back is unit tested (`ArmRigTest.cancelledRemovalPutsItBack`), not the server's refusal.
 - Frame rates above 30.
 - An implant without a model in the game (unit test only).
 - A watcher changing dimension mid-surgery.
@@ -312,4 +344,4 @@ but the suite must now wait 70 ticks after an install and 46 after a removal bef
 - Hyper Legs on the right leg, and Hide Lightning Flashes as a second player.
 - The power, bonus and 0.2.0-world checks of 0.3.0 were not repeated.
 - The rest of the 0.3.0 "Not verified" list above is still open, except that a second player has now seen
-  sparks from the side as well as the front.
+  sparks from the side as well as the front, and has had a removal's and a cancel's sounds as subtitles.

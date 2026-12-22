@@ -238,7 +238,7 @@ Paths in the tasks are relative to `common/src/main/java/net/messer/augment/`. `
 - Client side: `loadAdditional` reads it; `ChamberEntity.tick` advances it; `static ChamberEntity ChamberEntity.operatingOn(UUID)` returns the chamber working on that player, or null once it is removed or folded. `SurgeryScene.of` uses it when there is no override, and returns null for a player more than 1 block from that chamber's center.
 
 - [ ] **Step 1: Sync.** `ChamberMenu` calls `beginSurgery` when an operation starts, `endSurgery(result)` on DONE, and `endSurgery(false)` in `removed` before the chamber is released. Ending twice does nothing.
-- [ ] **Step 2: Face the door.** Just before opening the menu, `ChamberEntity.openMenu` teleports the player to the same spot with yaw `FACING.toYRot()` and pitch 0. While a surgery runs, the client eases that player's `yBodyRot` to the same yaw.
+- [ ] **Step 2: Face the door.** Just before opening the menu, `ChamberEntity.openMenu` teleports the player to the same spot with yaw `FACING.toYRot()` and pitch 0. While the door is closed, the client eases that player's `yBodyRot` to the same yaw.
 - [ ] **Step 3: Draw.** `ChamberRenderer` draws the arms before the chamber's own quads, so that the glass does not hide them. Pairs not in use are drawn parked. Clear the client's list of operating chambers in `AugmentClient.logout`.
 - [ ] **Step 4: Run `sh ./gradlew :neoforge:build`.** Expected: BUILD SUCCESSFUL, all tests pass.
 - [ ] **Step 5: Check in game with a second player outside:**
