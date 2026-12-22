@@ -373,6 +373,9 @@ but the suite must now wait 70 ticks after an install and 46 after a removal bef
   the surgery does (code reading only).
 - A sneaking patient with a cape, an elytra or a parrot on the shoulder. From the code, those stay where sneaking
   puts them; the cape is not drawn on the chamber screen.
+- Slim arms while holding something or sneaking, a shield in use, left-handed players, and other mods that pose
+  players or show the body in first person.
+- Walking in while holding something or sneaking: for those checks the patient was teleported onto the spot.
 - Hyper Legs on the right leg, and Hide Lightning Flashes as a second player.
 - The power, bonus and 0.2.0-world checks of 0.3.0 were not repeated.
 - The rest of the 0.3.0 "Not verified" list above is still open, except that a second player has now seen
