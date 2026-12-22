@@ -380,3 +380,22 @@ but the suite must now wait 70 ticks after an install and 46 after a removal bef
 - The power, bonus and 0.2.0-world checks of 0.3.0 were not repeated.
 - The rest of the 0.3.0 "Not verified" list above is still open, except that a second player has now seen
   sparks from the side as well as the front, and has had a removal's and a cancel's sounds as subtitles.
+
+# 0.4.1: held items hidden in the chamber
+
+Checked on 2026-12-22 against **Minecraft 1.21.1, NeoForge 21.1.248**, with the same kind of setup as 0.4.0. What
+someone holds is no longer drawn while they are shut in the chamber, from the moment the door starts to close until
+it is fully open again. They are drawn standing straight for that long too; in 0.4.0 that ended when the door
+started to open. This replaces what 0.4.0 says above about held items. The network version is still 3.
+
+`gradlew :neoforge:clean :neoforge:build` succeeds, 64 tests, 0 failures. None of them covers the hiding.
+SHA-256 of the jar: `4e5d8f6a8f44c3e415f004463eb1666fdbaee09d2d002504a9794f979a4d69cf`. A rebuild gets another one,
+because the build writes its time into the jar.
+
+| Check | Observed |
+| --- | --- |
+| netherite sword and shield, second player watching from the front (development clients) | shown outside; gone as the door closes, while waiting and during a Power Core removal; back once the door is fully open; both items still in the hands |
+| armor stand with a sword beside the chamber | sword drawn throughout |
+| packaged jar on server and client, iron sword in hand, own view from the front | the same after an install of a Cyber Arm; no errors from the mod |
+
+Not verified: the open items of 0.4.0, an item in use while entering, and other mods that draw held items themselves.

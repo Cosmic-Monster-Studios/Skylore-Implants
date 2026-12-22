@@ -17,7 +17,7 @@ The 1.20.1 Forge build this replaces lived on Architectury API. That dependency 
 5. Install is a short surgery that takes 3 seconds and consumes one item when it finishes; Remove takes 1.8 seconds. Each body slot holds one implant, and each implant draws power from a limited supply (see below). Remove returns that item with its data components intact; a full inventory drops the returned item at your position.
 6. Choose **Finish & exit**, or press Escape, to reopen the chamber. Walk out through the front.
 
-**Surgery.** Two robot arms carry the implant in, press it onto your body and weld it; to remove one, they cut it loose and pull it off. The chamber screen shows this with a scan line and a progress bar, and players nearby hear it and see the arms at work through the glass. The arms then fold away for half a second, after which the other chamber buttons work again. A new implant flashes white, unless the **Hide Lightning Flashes** accessibility option is on. Closing the screen, dying or leaving the chamber cancels it: nothing is consumed and nothing changes. Everything is checked again at the end, so if the item is gone by then, nothing is installed.
+**Surgery.** Two robot arms carry the implant in, press it onto your body and weld it; to remove one, they cut it loose and pull it off. The chamber screen shows this with a scan line and a progress bar, and players nearby hear it and see the arms at work through the glass. Items in your hands are hidden while you are shut in, so that they do not poke through it. The arms then fold away for half a second, after which the other chamber buttons work again. A new implant flashes white, unless the **Hide Lightning Flashes** accessibility option is on. Closing the screen, dying or leaving the chamber cancels it: nothing is consumed and nothing changes. Everything is checked again at the end, so if the item is gone by then, nothing is installed.
 
 **Preview and camera.** Hovering a list row shows that implant in the selected slot with a `PREVIEW` label, even if you do not own it or cannot power it. Only you see it, and only in the chamber screen. The character turns around to show implants that sit on your back. Armour, held items and capes are hidden in this view so they do not cover implants.
 
@@ -41,7 +41,7 @@ With Java 21 selected:
 ./gradlew.bat build
 ```
 
-The installable jar is `neoforge/build/libs/skylore-implants-neoforge-0.4.0+1.21.1.jar`. The `-sources.jar` is for development. Gradle resolves Minecraft and NeoForge through the ModDevGradle plugin from the official NeoForged Maven repository.
+The installable jar is `neoforge/build/libs/skylore-implants-neoforge-0.4.1+1.21.1.jar`. The `-sources.jar` is for development. Gradle resolves Minecraft and NeoForge through the ModDevGradle plugin from the official NeoForged Maven repository.
 
 ## Run the development client
 
