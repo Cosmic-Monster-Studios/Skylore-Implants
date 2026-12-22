@@ -1,4 +1,5 @@
 package net.messer.augment;
+import com.mojang.serialization.DynamicOps;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,12 +21,17 @@ public final class ImplantData extends SavedData {
     public static ItemStack stack(Player p,BodySlot slot) {
         var tag=slots(p).get(slot.id());
         if(!(tag instanceof CompoundTag compound)) return ItemStack.EMPTY;
-        return ItemStack.CODEC.parse(NbtOps.INSTANCE,compound).result().orElse(ItemStack.EMPTY);
+        return ItemStack.CODEC.parse(ops(p),compound).result().orElse(ItemStack.EMPTY);
     }
-    public static void store(Player p,BodySlot slot,ItemStack stack) {
-        if(stack.isEmpty()) { slots(p).remove(slot.id()); return; }
-        ItemStack.CODEC.encodeStart(NbtOps.INSTANCE,stack).result().ifPresent(tag->slots(p).put(slot.id(),tag));
+    /** False, with nothing written, if the stack cannot be saved; the caller must then keep the item. */
+    public static boolean store(Player p,BodySlot slot,ItemStack stack) {
+        if(stack.isEmpty()) { slots(p).remove(slot.id()); return true; }
+        var tag=ItemStack.CODEC.encodeStart(ops(p),stack).result();
+        tag.ifPresent(saved->slots(p).put(slot.id(),saved));
+        return tag.isPresent();
     }
+    /** Enchantments and other registry-bound components only encode with registry context. */
+    private static DynamicOps<Tag> ops(Player p) { return p.registryAccess().createSerializationContext(NbtOps.INSTANCE); }
     public static String id(ItemStack stack) {
         if(stack.isEmpty()) return "";
         var key=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());

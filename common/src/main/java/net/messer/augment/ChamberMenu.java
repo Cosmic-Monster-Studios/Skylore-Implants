@@ -44,10 +44,10 @@ public final class ChamberMenu extends AbstractContainerMenu {
         if(button>=10 && button<20) {
             var s=BodySlot.values()[button-10]; var stack=ImplantData.stack(p,s);
             if(stack.isEmpty()) return false;
-            operation.start(Surgery.Op.REMOVE,s,catalogIndex(ImplantData.id(stack)));
+            if(!operation.start(Surgery.Op.REMOVE,s,catalogIndex(ImplantData.id(stack)))) return false;
         } else if(button>=32 && button<32+ImplantCatalog.ALL.size()) {
             if(installSource(p,selectedSlot,ImplantCatalog.ALL.get(button-32))<0) return false;
-            operation.start(Surgery.Op.INSTALL,selectedSlot,button-32);
+            if(!operation.start(Surgery.Op.INSTALL,selectedSlot,button-32)) return false;
         } else return false;
         sound(p,SoundEvents.PISTON_EXTEND,.4f,1.6f); syncSurgery(); broadcastChanges(); return true;
     }
@@ -77,12 +77,16 @@ public final class ChamberMenu extends AbstractContainerMenu {
         if(operation.op()==Surgery.Op.INSTALL) {
             int source=installSource(p,s,ImplantCatalog.ALL.get(operation.implant()));
             if(source<0) return false;
-            ImplantData.store(p,s,p.getInventory().getItem(source).split(1));
+            var owned=p.getInventory().getItem(source);
+            if(!ImplantData.store(p,s,owned.copyWithCount(1))) return false;
+            owned.shrink(1);
         } else {
             var stack=ImplantData.stack(p,s);
             if(stack.isEmpty()||catalogIndex(ImplantData.id(stack))!=operation.implant()) return false;
             ImplantData.slots(p).remove(s.id());
-            if(!p.getInventory().add(stack)) p.drop(stack,false);
+            // add() discards the stack and reports success for a creative player with no room, so look for room first.
+            var inventory=p.getInventory();
+            if(inventory.getSlotWithRemainingSpace(stack)<0 && inventory.getFreeSlot()<0 || !inventory.add(stack)) p.drop(stack,false);
         }
         ImplantData.changed(p); p.getInventory().setChanged(); refresh(p); return true;
     }
