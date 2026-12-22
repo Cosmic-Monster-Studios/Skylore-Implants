@@ -1,10 +1,10 @@
 # Implant catalog
 
-Source: https://trello.com/b/FPK4H0oH, Implants column, retrieved 2026-09-09.
+Source: https://trello.com/b/FPK4H0oH, Implants column, retrieved 2026-09-09. The Power and Pair columns are this mod's own balance values, not from the Trello cards.
 
 40 registered items; Cortex Connector is intentionally a non-installable placeholder with the vanilla structure-void icon. Its effect and slot await specification. All other item textures are the original 32×32 Trello attachments.
 
-Each body slot accepts one implant. A card effect stacks only when the card says “per arm” or “per hand”; other duplicated implants activate that effect once. A matching left and right pair of some implants adds a separate bonus (the Pair column). Installed implants survive death and travel, and are saved per UUID in the overworld data file. Removing an implant returns its original item NBT.
+Each body slot accepts one implant. A card effect stacks only when the card says “per arm” or “per hand”; other duplicated implants activate that effect once. A matching left and right pair of some implants upgrades the effect (see Pair bonuses). Installed implants survive death and travel, and are saved per UUID in the overworld data file. Removing an implant returns its original item NBT.
 
 Recipes use four iron, two copper, two redstone and the listed core; these are initial balancing choices.
 
@@ -12,11 +12,11 @@ Recipes use four iron, two copper, two redstone and the listed core; these are i
 
 Every implant draws power. The base supply is **12**. Power Core adds **6** and Techno Core adds **3**; both are torso implants, so only one can be worn. An install is allowed when the total draw afterwards is no more than the supply afterwards, and an implant that draws 0 is always allowed.
 
-**Over the limit.** Installed implants never switch off. A player who is over the limit, after updating from 0.2.0 or removing a Power Core, keeps every implant's effect and can remove implants freely, but cannot install anything that draws power until the total fits. Pair and set bonuses are paused while over the limit; this is the only penalty.
+**Over the limit.** Installed implants never switch off. A player who is over the limit, after updating from 0.2.0 or removing a Power Core or Techno Core, keeps every implant's effect and can remove implants freely, but cannot install anything that draws power until the total fits. Pair and set bonuses are paused while over the limit; this is the only penalty.
 
 ## Pair bonuses
 
-A pair is the same implant in the right and left slot of one body part. One arm plus one leg is not a pair. Two pairs of the same implant (both arms and both legs) give the bonus once. Cyber Arm and Cybernetic Hand already stack per limb and get no pair bonus.
+A pair is the same implant in the right and left slot of one body part. The pair bonuses are listed in the Pair column of the table below; a pair upgrades the single effect, and numbers in that column are totals, not additions to it. One arm plus one leg is not a pair. Two pairs of the same implant (both arms and both legs) give the bonus once. Cyber Arm and Cybernetic Hand already stack per limb and get no pair bonus.
 
 ## Sets
 

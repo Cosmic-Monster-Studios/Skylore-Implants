@@ -114,8 +114,8 @@ Processor, Nano Skin, two Hyper Legs, two Bio Optic Eyes, Nano Weave Muscle and 
 | Check | Observed |
 | --- | --- |
 | meter and footer | red `17 / 12`, "Over power limit" warning, 8 of 10 slots filled |
-| single effects still work | movement speed 0.12, armor 2, knockback resistance 0.25, Night Vision |
-| pair and set bonuses paused | speed not 0.13, armor not 4, Blindness could be applied |
+| single effects still work | Hyper Legs (movement speed 0.12), Nano Skin (armor 2), Nano Weave Muscle (knockback resistance 0.25), Night Vision from Bio Optic Eye |
+| pair and set bonuses paused | Hyper Legs pair (speed not 0.13), Nanotech set (armor not 4), Bio Optic Eye pair (Blindness could be applied) |
 | server refuses an install while over the limit | with the client's own check temporarily removed, clicking Install left the Cybernetic Hand in the inventory and the slot empty |
 | removal | both eyes and one arm implant returned to the inventory |
 | bonuses return once it fits | at `11 / 12`: speed 0.13, armor 4 |
@@ -129,7 +129,8 @@ implant could be removed. The unknown entry stayed in the saved data.
 
 Run while the features were written, on the same kind of setup.
 
-- At a full meter the next Install button is disabled, and the server refuses a forced install. A Power
+- At a full meter the next Install button is disabled. With the client's own check temporarily removed,
+  the button could be clicked and the server refused the install. A Power
   Core raises the supply to 18; removing it shows red over the limit and returns the core.
 - Item and chamber tooltips show power, pair and set lines. The meter and warning fit at GUI scale 4.
 - Pairs seen working: Bio Optic Eye, Digital Retina, Holo Display Arm, Hydraulic Limbs, Hyper Legs,
@@ -146,5 +147,8 @@ Run while the features were written, on the same kind of setup.
 - Bow draw speed with the Pulse Wrist (only a crossbow was tried).
 - Exact mining multipliers, and Cybernetic Hand on its own.
 - The over-limit pause for the client-side zoom and target display.
+- The over-limit pause for the Pulse Network and Cyber Frame sets (only Nanotech was seen paused).
+- On the old save: Plasma Pulse, mining drops and other non-attribute effects.
+- That the state after removals survives a restart.
 - A placeholder implant's tooltip.
 
