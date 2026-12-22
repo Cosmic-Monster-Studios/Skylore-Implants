@@ -29,6 +29,8 @@ public final class AugmentClient {
     @SubscribeEvent public static void layers(EntityRenderersEvent.AddLayers e){
         for(var skin:e.getSkins())if(e.getSkin(skin) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer r)r.addLayer(new ImplantLayer(r));
     }
+    @SubscribeEvent public static void beforePlayer(RenderPlayerEvent.Pre e){PatientPose.before((net.minecraft.client.player.AbstractClientPlayer)e.getEntity(),e.getRenderer(),e.getPoseStack());}
+    @SubscribeEvent public static void afterPlayer(RenderPlayerEvent.Post e){PatientPose.after(e.getPoseStack());}
     @SubscribeEvent public static void fov(ViewportEvent.ComputeFov e){var mc=Minecraft.getInstance();if(mc.player!=null && mc.screen==null && ZOOM.isDown() && ImplantEffects.has(mc.player,"hyper_vision_lens"))e.setFOV(e.getFOV()*(ImplantEffects.pair(mc.player,"hyper_vision_lens")?.12:.22));}
     @SubscribeEvent public static void hud(RenderGuiEvent.Post e){var mc=Minecraft.getInstance();var p=mc.player;if(p==null||mc.screen!=null||mc.options.hideGui)return;
         if(ImplantEffects.has(p,"virtual_assistant_node")){

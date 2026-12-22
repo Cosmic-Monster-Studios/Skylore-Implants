@@ -229,14 +229,22 @@ packaged jar.
 ## Build and unit tests
 
 `gradlew :neoforge:clean :neoforge:build` succeeds and produces `skylore-implants-neoforge-0.4.0+1.21.1.jar`.
-62 tests, 0 failures: `ImplantLoadoutTest` 17, `SurgeryTest` 7, `ArmRigTest` 19, `SurgerySceneTest` 7,
+64 tests, 0 failures: `ImplantLoadoutTest` 17, `SurgeryTest` 7, `ArmRigTest` 19, `SurgerySceneTest` 9,
 `WatchedSurgeryTest` 9, `ChamberSyncTest` 3.
 
 ## Packaged jar and mismatched versions
 
-SHA-256 of the jar: `ee1c58556807d48836fd9d2b6902f8de55d7ff1a366e6db6e4733ba740bb9a09`. It was loaded from the
-`mods` folder of a server and two clients with none of the project's own classes, still through the
+SHA-256 of the jar: `6f099828c6d5fbf66f59f17ed10fef454632142020d9727e6e44a0ec28da9d76`. It was loaded from the
+`mods` folder of a server and a client with none of the project's own classes, still through the
 development launcher.
+
+| Check | Observed |
+| --- | --- |
+| logs of the server and the client | no errors from the mod |
+| install (Cyber Arm, right arm, a sword in that hand) | ran to the end on the chamber screen; one item used, buttons usable again |
+
+These rows ran on an earlier build of 0.4.0 (SHA-256 `ee1c58556807d48836fd9d2b6902f8de55d7ff1a366e6db6e4733ba740bb9a09`),
+before the changes under "Held items and sneaking" below, and were not repeated:
 
 | Check | Observed |
 | --- | --- |
@@ -265,6 +273,7 @@ Frame recordings, mostly at GUI scale 2 with the wide skin.
 | shaking, progress bar | the patient shook only after bursts, judged on the frames the scan line did not cross; the bar never went backwards (client at 30 fps) |
 
 Most of these were recorded before the last changes to the arms' paths and tools, and were not all repeated.
+All of them ran before the changes under "Held items and sneaking".
 
 ## Arms in the world, watched by a second player
 
@@ -288,10 +297,27 @@ Most of these were recorded before the last changes to the arms' paths and tools
 Apart from the teleport, the rows down to the diamond armor (and the single player row) were not repeated after
 the last changes: the front elbows' depth, how the patient is turned to the door, and how the patient's size is remembered.
 Several also ran before a dead patient's implant and a broken or unloaded chamber stopped being drawn.
+All of them ran before the changes in the next section.
+
+## Held items and sneaking
+
+Whoever is in a closed chamber is now drawn standing straight with hanging arms, whatever they hold and even if
+they sneak. The claw also stays .2 pixels further from the side windows, and a cancelled surgery no longer starts
+a spark burst. Checked afterwards with development clients, a second player watching.
+
+| Check | Observed |
+| --- | --- |
+| Cybernetic Hand on the right hand with an item in it, through the side window | arm hangs straight, item still shown; the torch's glow touches the implant's front at every burst, where the item does not cover it |
+| Cyber Arm on the left arm with an item in the offhand, through the side window | the same; the claw does not flicker at the glass |
+| `Sneak: Toggle` on and sneaking when entering, then a Power Core install | stands straight as soon as the door starts to close, arms line up, in the world and on the screen; the server still counts them as sneaking |
+| leaving the chamber | crouches again |
+| second player sneaking with a sword, beside the chamber (empty, someone waiting in it, during a removal) and against its door (during an install) | crouched, sword arm raised, body not turned, each time as beside the empty chamber |
+| player scale 1.1, Power Core install | arms line up; the top of the head shows above the roof |
+| Escape at about tick 10, 11 and 12 of a removal, at `/tick rate 4` | no sparks for the first two; in the third the burst at 12 had begun before the end, and faded out during the fold |
 
 ## Cancelled removal and sounds
 
-Run afterwards on the same packaged jar, with a second client watching from the front. The server was slowed
+Run on the earlier packaged build named above, with a second client watching from the front. The server was slowed
 to `/tick rate 4` for each surgery, so that a key press and a sound could be placed to about a tick.
 
 | Removal of a Power Core, 36 ticks | Observed |
@@ -314,13 +340,15 @@ apart by the line appearing or turning bright again.
 
 ## Seen and left as is
 
-- A held item and the idle arm sway poke through the chamber walls.
+- A held item, implants on the arms and hands, and the idle arm sway poke through the chamber walls.
+- One bar of the Cyber Arm shares a plane with its shoulder plate and flickers there, wherever it is worn. The model
+  has not changed since it was added.
 - The doors play their closing animation for anyone who first sees a closed chamber.
-- A cancel just before a spark burst can still draw that burst for a watcher, without its sound: seen in one of
-  the two removals cancelled at about tick 11 (the burst is at 12).
-- At player scale 1.1 the patient crouches and the arms aim at a standing body.
-- On shrunk or enlarged players an elbow can flip over in one frame. Found on a cancelled install, in a
-  temporary unit sweep made before the last changes to the arms' paths and not repeated; not seen in game.
+- At player scale 1.1 the ceiling makes the patient crouch. They are drawn standing, so that the arms line up, and
+  the top of the head shows above the roof.
+- On enlarged players an elbow can flip over in one frame, in finished as well as cancelled surgeries, first at about
+  scale 1.35. The entrance only fits players up to about 1.25, so it takes a teleport or a size change inside.
+  Found in a temporary unit sweep of scales 0.2 to 2, repeated on this code; not seen in game.
 - With slim arms the claw can be about half a pixel off.
 
 ## Automated testing
@@ -340,7 +368,11 @@ but the suite must now wait 70 ticks after an install and 46 after a removal bef
 - A watcher changing dimension mid-surgery.
 - Two chambers at work at once (from the code, one chamber's glass hides the arms of another behind it).
 - High latency, and a real lost connection (`/kick` was used).
-- That nobody is turned while the chamber is open, or when leaning on it from outside (code reading only).
+- That nobody is turned while the chamber is open (code reading only).
+- A server below 20 ticks per second: clients count at their own rate, so other players see the arms finish before
+  the surgery does (code reading only).
+- A sneaking patient with a cape, an elytra or a parrot on the shoulder. From the code, those stay where sneaking
+  puts them; the cape is not drawn on the chamber screen.
 - Hyper Legs on the right leg, and Hide Lightning Flashes as a second player.
 - The power, bonus and 0.2.0-world checks of 0.3.0 were not repeated.
 - The rest of the 0.3.0 "Not verified" list above is still open, except that a second player has now seen

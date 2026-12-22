@@ -140,7 +140,8 @@ class ArmRigTest {
         }
     }
     @Test void clawStaysShortOfTheSideWalls(){
-        each(.25f,1,(at,previous,pose)->assertTrue(Math.abs(pose.claw().hand().x)<=6.8f+1e-4f,()->at+" hand at "+pose.claw().hand()));
+        // The fingers reach .9 further than the hand, and the side windows begin at 7.55.
+        each(.25f,1,(at,previous,pose)->assertTrue(Math.abs(pose.claw().hand().x)<=6.6f+1e-4f,()->at+" hand at "+pose.claw().hand()));
     }
     @Test void finishedInstallFlashesOnce(){
         var b=placements().get(0).bounds();

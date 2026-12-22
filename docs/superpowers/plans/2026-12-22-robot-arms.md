@@ -77,7 +77,7 @@ start = (claw*4.2, hold.y+(hold.y>18?-6:6), hold.z)
 // install: reach=ease(T/12) carry=ease((T-12)/16) press=ease((T-28)/6)     weld=ease((T-18)/18)
 // removal: reach=ease(T/10) carry=1               press=1-ease((T-26)/10)  weld=ease(T/12)*(1-ease((T-26)/10))
 implant = lerp(press, lerp(carry,start,hold), c);   scale = small+(1-small)*press
-grip  = (clamp(implant.x+claw*min(dim.x*scale/2,2.2),-6.8,6.8), implant.y, hold.z)
+grip  = (clamp(implant.x+claw*min(dim.x*scale/2,2.2),-6.6,6.6), implant.y, hold.z)
 tip   = (c.x+torch*min(dim.x/2,2)*(side?.2:1), min(28.4,c.y)+1.6*weld*sin(.35*T), contact+out*.3)
 // arm(side, goal, ext, dy): ext = reach (claw) or weld (torch), each times 1-ease(ended/10); dy = side?(torch 3, claw -3):0
 base  = (side*6, clamp(goal.y+dy,6,29), railZ);   carriage = lerp(ext, (side*6,28,railZ), base)

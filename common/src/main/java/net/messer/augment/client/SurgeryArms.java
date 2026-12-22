@@ -60,6 +60,7 @@ final class SurgeryArms {
             float tool=Math.min(1,4*arm.extension());
             // The torch's wrist draws in as its tip comes out, or it would hide the weld.
             box(h.x,h.y,h.z,.8f,claw?2.8f:2.8f-2*tool,.8f,BODY,false);
+            if(tool==0)return;
             if(claw)for(int i=-1;i<=1;i+=2)box(h.x,h.y+i*1.3f,h.z,1.8f*tool,.6f*tool,.9f*tool,STEEL,false);
             else box(h.x,h.y,h.z+(back?-.45f:.45f)*tool,.5f*tool,.5f*tool,.9f*tool,FLAME,true); // points at the patient
         }

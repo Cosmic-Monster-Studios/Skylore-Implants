@@ -54,7 +54,8 @@ public record SurgeryScene(Surgery.Op op,BodySlot slot,String implant,float tick
     /** Ticks since the latest spark burst, or -1 before the first. It runs on after the surgery ended. */
     float sincePulse(){
         float since=Surgery.sincePulse(op,ticks);
-        return since<0?-1:since+Math.max(0,ended);
+        // A watcher moves one tick on when the end arrives; a burst on that tick was never reached.
+        return since<0||since==0&&ended>=0?-1:since+Math.max(0,ended);
     }
     public boolean shaking(){float since=sincePulse();return since>=0&&since<3;}
 }

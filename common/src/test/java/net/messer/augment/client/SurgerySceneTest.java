@@ -1,5 +1,7 @@
 package net.messer.augment.client;
 import net.messer.augment.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import java.util.List;
@@ -69,6 +71,32 @@ class SurgerySceneTest {
         }
         // Stopped one tick after a burst: the shaking dies out instead of lasting while the arms fold.
         assertTrue(scene(INSTALL,BodySlot.TORSO,43,1,false,true).shaking());assertFalse(scene(INSTALL,BodySlot.TORSO,43,2,false,true).shaking());
+    }
+    @Test void cancelNeverStartsABurst(){
+        for(var op:List.of(INSTALL,REMOVE))for(int burst:op==INSTALL?new int[]{36,42,48,54}:new int[]{12,18,24}){
+            // A watcher moves one tick on when the end arrives, here to a burst that the server never reached.
+            var chamber=cancelled(op,burst-1);
+            for(int e=0;e<Surgery.FOLD_TICKS;e++,chamber.watched.tick()){
+                var scene=SurgeryScene.in(chamber,.5f);String at=op+" "+burst+" ended "+e;
+                assertEquals(burst,scene.ticks(),at);assertEquals(-1,scene.sincePulse(),at);assertFalse(scene.shaking(),at);
+            }
+            // One that had begun fades out.
+            chamber=cancelled(op,burst);assertEquals(1.5f,SurgeryScene.in(chamber,.5f).sincePulse(),op+" "+burst);
+        }
+    }
+    /** As a watcher sees it on the tick after the server's message. */
+    private static ChamberEntity cancelled(Surgery.Op op,int ticks){
+        var chamber=new ChamberEntity(BlockPos.ZERO,Augment.CHAMBER.get().defaultBlockState());
+        chamber.watched.update(op,BodySlot.TORSO,0,ticks,false);chamber.watched.update(NONE,BodySlot.HEAD,0,0,false);chamber.watched.tick();
+        return chamber;
+    }
+    @Test void chamberScreenNeverShowsTheSurgeryInTheWorld(){
+        var worn=ImplantLayer.override;var scene=SurgeryScene.override;
+        try{
+            // Without a player: they are not even looked up.
+            ImplantLayer.override=new CompoundTag();SurgeryScene.override=null;assertNull(SurgeryScene.of(null));
+            SurgeryScene.override=scene(INSTALL,BodySlot.TORSO,20,-1,false,true);assertSame(SurgeryScene.override,SurgeryScene.of(null));
+        }finally{ImplantLayer.override=worn;SurgeryScene.override=scene;}
     }
     @Test void unknownImplantShowsOnlyTheArms(){
         for(var op:List.of(INSTALL,REMOVE))for(float e:new float[]{-1,0,5,10}){

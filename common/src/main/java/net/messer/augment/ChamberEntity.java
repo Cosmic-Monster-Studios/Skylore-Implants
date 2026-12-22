@@ -60,6 +60,11 @@ public final class ChamberEntity extends BlockEntity {
     private void measurePatient() {if(level.getPlayerByUUID(patient) instanceof Player p && holds(p))patientScale=p.getScale();}
     /** Whether this player stands where the robot arms work. A dead one falls over, and would take the implant along. */
     public boolean holds(Player p) {return p.isAlive() && p.level()==level && p.distanceToSqr(worldPosition.getX()+.5,worldPosition.getY(),worldPosition.getZ()+.5)<=1;}
+    /** Client side: whether this player is shut in a chamber, where the robot arms may start on them at any moment. */
+    public static boolean shutIn(Player p) {
+        var state=p.level().getBlockState(p.blockPosition());
+        return state.is(Augment.CHAMBER.get()) && state.getValue(ChamberBlock.CLOSED) && p.level().getBlockEntity(p.blockPosition()) instanceof ChamberEntity c && c.holds(p);
+    }
     private void tickWatched() {
         if(!watched.active())return;
         watched.tick();
