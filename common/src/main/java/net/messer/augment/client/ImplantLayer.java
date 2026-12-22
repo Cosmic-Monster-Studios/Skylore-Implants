@@ -2,6 +2,7 @@ package net.messer.augment.client;
 
 import net.messer.augment.*;
 import com.mojang.blaze3d.vertex.*;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -38,25 +39,44 @@ public final class ImplantLayer extends RenderLayer<AbstractClientPlayer,PlayerM
     @Override public void render(PoseStack pose,MultiBufferSource buffers,int light,AbstractClientPlayer player,float limbSwing,float limbSwingAmount,float partial,float age,float yaw,float pitch){
         if(player.isInvisible())return;
         var worn=override!=null?override:ImplantData.worn(player.getUUID());
-        if(worn.isEmpty())return;
-        boolean slim=player.getSkin().model()==PlayerSkin.Model.SLIM;
-        int overlay=LivingEntityRenderer.getOverlayCoords(player,0);
-        for(String slotId:worn.getAllKeys()){
-            var model=ImplantModels.get(worn.getString(slotId));
-            var slot=model==null?null:model.slots().get(slotId);
-            if(slot==null)continue;
-            var part=part(slot.part());
-            if(!part.visible)continue;
-            pose.pushPose();
-            part.translateAndRotate(pose);
-            if(slim&&slot.part().endsWith("_arm")){
-                float inner=slot.part().startsWith("right")?1/16f:-1/16f;
-                pose.translate(inner,0,0);pose.scale(SLIM,1,1);pose.translate(-inner,0,0);
-            }
-            draw(pose,buffers.getBuffer(RenderType.entityCutout(model.texture())),slot,light,overlay);
-            if(model.glow()!=null)draw(pose,buffers.getBuffer(RenderType.eyes(model.glow())),slot,LightTexture.FULL_BRIGHT,overlay);
-            pose.popPose();
+        var scene=SurgeryScene.of(player);
+        // The operated slot shows only what the surgery is doing to it.
+        for(String slotId:worn.getAllKeys())if(scene==null||!slotId.equals(scene.slot().id()))draw(pose,buffers,light,player,worn.getString(slotId),slotId,null,1);
+        if(scene==null||scene.implant()==null)return;
+        // On the screen the player's size is evened out, so there the arms work on a patient of normal size.
+        float scale=scene.onScreen()?1:player.getScale();
+        var moved=scene.pose(scale);
+        if(moved.implantShown())draw(pose,buffers,light,player,scene.implant(),scene.slot().id(),moved,scale);
+    }
+
+    /** @param moved where a surgery has the implant, or null if it is simply worn */
+    private void draw(PoseStack pose,MultiBufferSource buffers,int light,AbstractClientPlayer player,String id,String slotId,ArmRig.Pose moved,float patientScale){
+        var model=ImplantModels.get(id);
+        var slot=model==null?null:model.slots().get(slotId);
+        if(slot==null)return;
+        var part=part(slot.part());
+        if(!part.visible)return;
+        pose.pushPose();
+        if(moved!=null){
+            // Chamber pixels to blocks of the player model, which has x and y the other way and is drawn at 15/16 of the player's scale.
+            var offset=moved.implantOffset();float unit=1/(.9375f*16*patientScale);
+            pose.translate(-offset.x*unit,-offset.y*unit,offset.z*unit);
         }
+        part.translateAndRotate(pose);
+        if(slot.part().endsWith("_arm")&&player.getSkin().model()==PlayerSkin.Model.SLIM){
+            float inner=slot.part().startsWith("right")?1/16f:-1/16f;
+            pose.translate(inner,0,0);pose.scale(SLIM,1,1);pose.translate(-inner,0,0);
+        }
+        float flash=0;
+        if(moved!=null){
+            var c=slot.center();float s=moved.implantScale();
+            pose.translate(c.x,c.y,c.z);pose.scale(s,s,s);pose.translate(-c.x,-c.y,-c.z);
+            if(!Minecraft.getInstance().options.hideLightningFlash().get())flash=moved.flash();
+        }
+        int overlay=LivingEntityRenderer.getOverlayCoords(player,flash);
+        draw(pose,buffers.getBuffer(RenderType.entityCutout(model.texture())),slot,light,overlay);
+        if(model.glow()!=null)draw(pose,buffers.getBuffer(RenderType.eyes(model.glow())),slot,LightTexture.FULL_BRIGHT,overlay);
+        pose.popPose();
     }
 
     private static void draw(PoseStack pose,VertexConsumer buffer,ImplantModels.Slot slot,int light,int overlay){

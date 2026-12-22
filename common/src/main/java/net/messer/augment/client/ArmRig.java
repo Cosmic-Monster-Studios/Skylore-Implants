@@ -93,5 +93,5 @@ final class ArmRig {
     }
     /** A scaled patient grows from the floor, which is at y=1, and from the chamber's center axis. */
     private static Vector3f scaled(Vector3f v,float scale){return new Vector3f(v.x*scale,1+(v.y-1)*scale,v.z*scale);}
-    private static float ease(float t){t=Math.clamp(t,0,1);return t*t*(3-2*t);}
+    static float ease(float t){t=Math.clamp(t,0,1);return t*t*(3-2*t);}
 }

@@ -20,9 +20,10 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
     private long openedAt;
     private final List<Button> installButtons=new ArrayList<>(),slotButtons=new ArrayList<>();
     private Button remove,previousPage,nextPage;
-    /** Smoothed ticks of the running surgery, and what identifies it, so the display never steps backwards. */
-    private float shownTicks;
-    private int shownSurgery,lastElapsed;
+    /** The running surgery, or the last one while its arms fold away; otherwise null. */
+    private SurgeryScene scene;
+    private int clock,lastElapsed;
+    private float lastFrame;
     public ChamberScreen(ChamberMenu menu,Inventory inv,Component title){super(menu,inv,title);}
     @Override protected void init(){
         imageWidth=Math.min(620,width-16);imageHeight=Math.min(360,height-16);
@@ -53,9 +54,9 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
         updateButtons();
     }
     private Surgery.Op operation(){return Surgery.Op.values()[menu.surgery.get(0)];}
-    /** Only Finish & exit stays usable during surgery. */
+    /** Only Finish & exit stays usable during surgery and while the arms fold away. */
     private void updateButtons(){
-        boolean idle=operation()==Surgery.Op.NONE;var list=choices();
+        boolean idle=operation()==Surgery.Op.NONE&&scene==null;var list=choices();
         for(var b:slotButtons)b.active=idle;
         for(int i=0;i<installButtons.size();i++){var d=list.get(page*rows+i);installButtons.get(i).active=idle&&installed()<0&&owned(d.id())>0&&canInstall(d);}
         remove.active=idle&&installed()>=0;
@@ -69,36 +70,41 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
         int row=(my-topPos-57)/34;
         return row<rows&&page*rows+row<choices().size()?row:-1;
     }
-    /** Aims the model and returns the implants to draw: the worn ones, plus the one being installed or hovered. */
+    /** Aims the model and returns the implants to draw: the worn ones, plus the hovered one. A surgery draws its own. */
     private CompoundTag aim(int mx,int my){
         var worn=new CompoundTag();menu.loadout().forEach((s,id)->worn.putString(s.id(),id));
-        var op=operation();int row=hoveredRow(mx,my);
+        int row=hoveredRow(mx,my);
         BodySlot focus=view;String shown=null;
-        if(op!=Surgery.Op.NONE){
-            focus=BodySlot.values()[menu.surgery.get(1)];
-            int index=menu.surgery.get(3);
-            if(index>=0&&index<ImplantCatalog.ALL.size())shown=ImplantCatalog.ALL.get(index).id();
-        } else if(row>=0){focus=selected;shown=choices().get(page*rows+row).id();}
-        // A removal keeps showing its implant until the server takes it out.
-        if(shown!=null && op!=Surgery.Op.REMOVE)worn.putString(focus.id(),shown);
-        model.focus(focus,shown!=null&&ImplantModels.onBack(shown,focus.id()));
+        if(scene!=null){focus=scene.slot();shown=scene.implant();}
+        else if(row>=0){focus=selected;shown=choices().get(page*rows+row).id();worn.putString(focus.id(),shown);}
+        model.focus(focus,shown!=null&&ImplantModels.onBack(shown,focus.id()),scene);
         return worn;
     }
-    @Override protected void containerTick(){super.containerTick();updateButtons();}
-    /** Ticks into the running surgery, smoothed with the frame's partial tick. */
-    private float surgeryTicks(Surgery.Op op){
-        int elapsed=menu.surgery.get(2),surgery=op.ordinal()*10000+menu.surgery.get(1)*100+menu.surgery.get(3)+1;
-        // Idle frames and a new surgery start over; otherwise a late value must not pull the display back.
-        if(op==Surgery.Op.NONE || surgery!=shownSurgery || elapsed<lastElapsed)shownTicks=0;
-        shownSurgery=surgery;lastElapsed=elapsed;
-        if(op==Surgery.Op.NONE)return 0;
-        return shownTicks=Math.max(shownTicks,Math.min(elapsed+minecraft.getTimer().getGameTimeDeltaPartialTick(false),Surgery.duration(op)));
+    @Override protected void containerTick(){super.containerTick();clock++;updateButtons();}
+    /** Brings the scene up to this frame. The synced ticks only bound it, because they arrive unevenly and the arms must move smoothly. */
+    private void updateScene(){
+        float now=clock+minecraft.getTimer().getGameTimeDeltaPartialTick(false),passed=Math.max(0,now-lastFrame);lastFrame=now;
+        var op=operation();int elapsed=menu.surgery.get(2);
+        // The values of a new surgery arrive one by one; by its first tick all of them are here.
+        if(op!=Surgery.Op.NONE&&elapsed>0){
+            var slot=BodySlot.values()[menu.surgery.get(1)];int index=menu.surgery.get(3);
+            String implant=index>=0&&index<ImplantCatalog.ALL.size()?ImplantCatalog.ALL.get(index).id():null;
+            boolean same=scene!=null&&scene.ended()<0&&scene.op()==op&&scene.slot()==slot&&Objects.equals(scene.implant(),implant)&&elapsed>=lastElapsed;
+            float ticks=same?Mth.clamp(scene.ticks()+passed,elapsed-1,elapsed+2):elapsed;
+            scene=new SurgeryScene(op,slot,implant,Math.min(ticks,Surgery.duration(op)),-1,false,true);lastElapsed=elapsed;
+        } else if(scene!=null&&scene.ended()<0){
+            // The implants are synced before the surgery, so they already show how it ended.
+            boolean done=Objects.equals(menu.loadout().get(scene.slot()),scene.op()==Surgery.Op.INSTALL?scene.implant():null);
+            scene=new SurgeryScene(scene.op(),scene.slot(),scene.implant(),done?Surgery.duration(scene.op()):scene.ticks(),0,done,true);
+        } else if(scene!=null){
+            float ended=scene.ended()+passed;
+            scene=ended<Surgery.FOLD_TICKS?new SurgeryScene(scene.op(),scene.slot(),scene.implant(),scene.ticks(),ended,scene.done(),true):null;
+        }
     }
-    /** Scan line, sparks and progress while operating; otherwise the implant count and the preview label. */
+    /** Scan line and progress while operating; otherwise the implant count and the preview label. */
     private void panelOverlay(GuiGraphics g,int x1,int y1,int x2,int y2,boolean previewing){
-        var op=operation();float ticks=surgeryTicks(op);
         g.pose().pushPose();g.pose().translate(0,0,300); // over the model
-        if(op==Surgery.Op.NONE){
+        if(scene==null||scene.ended()>=0){
             String count="BODY / "+countInstalled()+" OF 10";
             g.drawString(font,count,x1+3,y1+3,0xff76aab4,false);
             if(previewing){
@@ -106,23 +112,13 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
                 g.drawString(font,"PREVIEW",labelX,labelY,0xffffc857,false);
             }
         } else {
-            int lineY=y1+(int)(ticks%20/20*(y2-y1));
+            var op=scene.op();float ticks=scene.ticks();int lineY=y1+(int)(ticks%20/20*(y2-y1));
             g.fill(x1,Math.max(y1,lineY-6),x2,lineY,0x3364e8d3);g.fill(x1,lineY,x2,lineY+1,0xff64e8d3);
-            sparks(g,(x1+x2)/2,(y1+y2)/2,(int)ticks,Surgery.duration(op));
             float done=ticks/Surgery.duration(op);
             status(g,op,(int)(done*100),x1+3,y1+3,x2-x1-6);
             g.fill(x1,y2-2,x1+(int)((x2-x1)*done),y2,0xff64e8d3);
         }
         g.pose().popPose();
-    }
-    /** For 4 ticks after each of the server's 8-tick pulses. The camera centres the operated part, so they sit mid-panel. */
-    private void sparks(GuiGraphics g,int x,int y,int tick,int duration){
-        if(tick<8 || tick>=duration || tick%8>=4)return;
-        var random=new Random(tick*0x9E3779B97F4A7C15L);
-        for(int i=0;i<8;i++){
-            int sx=x+random.nextInt(27)-13,sy=y+random.nextInt(27)-13,size=1+random.nextInt(2);
-            g.fill(sx,sy,sx+size,sy+size,0xffffe9a8);
-        }
     }
     /** "INSTALLING NAME 40%": a long name is cut short, and a very narrow panel moves it to a second line. */
     private void status(GuiGraphics g,Surgery.Op op,int percent,int x,int y,int width){
@@ -150,8 +146,9 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
         for(int line=y+39;line<panelBottom;line+=10)g.fill(x+11,line,x+leftWidth-11,line+1,0xff15303c);
         float zoom=Mth.clamp((System.currentTimeMillis()-openedAt)/650f,0,1);zoom=zoom*zoom*(3-2*zoom);
         float modelScale=Math.max(18,Math.min(68,(h-185)/2.1f))*(.6f+.4f*zoom);
-        if(minecraft.player!=null)model.render(g,x+10,y+37,x+leftWidth-10,panelBottom,modelScale,mx,my,minecraft.player,aim(mx,my));
-        panelOverlay(g,x+10,y+37,x+leftWidth-10,panelBottom,hoveredRow(mx,my)>=0);
+        updateScene();
+        if(minecraft.player!=null)model.render(g,x+10,y+37,x+leftWidth-10,panelBottom,modelScale,mx,my,minecraft.player,aim(mx,my),scene);
+        panelOverlay(g,x+10,y+37,x+leftWidth-10,panelBottom,scene==null&&hoveredRow(mx,my)>=0);
         int rx=x+leftWidth+10;
         String current=installed()>=0?ImplantCatalog.ALL.get(installed()).name():"Empty";
         g.drawString(font,font.plainSubstrByWidth(selected.label.toUpperCase(Locale.ROOT)+" / "+current,w-leftWidth-20),rx,y+38,0xff64e8d3,false);

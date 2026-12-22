@@ -11,7 +11,14 @@ import java.util.*;
 /** The implant geometry in assets/augment/implant_models, in ModelPart space and measured in blocks. */
 final class ImplantModels {
     record Quad(float[][] v,float[] uv,float[] n){}
-    record Slot(String part,List<Quad> quads){}
+    record Slot(String part,List<Quad> quads){
+        /** The middle of its box. */
+        Vector3f center(){
+            Vector3f min=new Vector3f(Float.MAX_VALUE),max=new Vector3f(-Float.MAX_VALUE),point=new Vector3f();
+            for(var q:quads)for(var v:q.v){point.set(v);min.min(point);max.max(point);}
+            return min.add(max).mul(.5f);
+        }
+    }
     record Model(ResourceLocation texture,ResourceLocation glow,Map<String,Slot> slots){}
     private static final Map<String,Optional<Model>> MODELS=new HashMap<>();
 

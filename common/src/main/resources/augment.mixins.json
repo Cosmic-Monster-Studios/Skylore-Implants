@@ -14,7 +14,8 @@
   ],
   "client": [
     "EntityGlowMixin",
-    "CapeLayerMixin"
+    "CapeLayerMixin",
+    "PatientShakeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
