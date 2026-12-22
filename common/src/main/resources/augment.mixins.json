@@ -13,7 +13,8 @@
     "OreDropsMixin"
   ],
   "client": [
-    "EntityGlowMixin"
+    "EntityGlowMixin",
+    "CapeLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

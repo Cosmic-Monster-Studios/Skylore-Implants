@@ -114,7 +114,7 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
     private int countInstalled(){int n=0;for(int i=0;i<10;i++)if(menu.implants.get(i)>0)n++;return n;}
     @Override protected void renderLabels(GuiGraphics g,int x,int y){}
     @Override public void render(GuiGraphics g,int mx,int my,float delta){
-        renderBackground(g,mx,my,delta);super.render(g,mx,my,delta);
+        super.render(g,mx,my,delta);
         int row=hoveredRow(mx,my);
         if(row>=0 && mx<leftPos+imageWidth-64){
             var d=choices().get(page*rows+row);var text=new ArrayList<net.minecraft.util.FormattedCharSequence>();

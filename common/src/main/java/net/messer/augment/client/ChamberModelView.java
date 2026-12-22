@@ -55,21 +55,22 @@ public final class ChamberModelView {
         var view=current();float height=view[0],side=view[1],s=baseScale*view[2],turn=view[3];
         float cx=(x1+x2)/2f,cy=(y1+y2)/2f;
         float eyeX=cx-side*Mth.cos(turn*Mth.DEG_TO_RAD)*s,eyeY=cy-(1.62f-height)*s;
-        boolean away=Math.abs(turn)>90;
-        float fx=away?0:(float)Math.atan((eyeX-mouseX)/40),fy=away?0:(float)Math.atan((eyeY-mouseY)/40);
+        // The mouse follow fades out as the character turns away, so nothing jumps mid-turn.
+        float follow=Mth.clamp(1-turn/90,0,1);
+        float fx=(float)Math.atan((eyeX-mouseX)/40)*follow,fy=(float)Math.atan((eyeY-mouseY)/40)*follow;
 
         float bodyRot=player.yBodyRot,yRot=player.getYRot(),xRot=player.getXRot(),headO=player.yHeadRotO,head=player.yHeadRot;
         var override=ImplantLayer.override;
-        // Armor and held items cover implants. The lists are written directly so nothing counts as being equipped.
-        var hidden=new ArrayList<Runnable>();
-        if(player instanceof Player p){
-            var inventory=p.getInventory();
-            for(int i=0;i<inventory.armor.size();i++)hide(inventory.armor,i,hidden);
-            hide(inventory.items,inventory.selected,hidden);hide(inventory.offhand,0,hidden);
-        }
         g.enableScissor(x1,y1,x2,y2);
         g.pose().pushPose();
+        var hidden=new ArrayList<Runnable>();
         try{
+            // Armor and held items cover implants. The lists are written directly so nothing counts as being equipped.
+            if(player instanceof Player p){
+                var inventory=p.getInventory();
+                for(int i=0;i<inventory.armor.size();i++)hide(inventory.armor,i,hidden);
+                hide(inventory.items,inventory.selected,hidden);hide(inventory.offhand,0,hidden);
+            }
             // A zoomed model is deep enough to sink behind the panel at vanilla's depth.
             g.pose().translate(0,0,100);
             ImplantLayer.override=worn;

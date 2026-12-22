@@ -31,7 +31,7 @@ public final class ImplantLayer extends RenderLayer<AbstractClientPlayer,PlayerM
     /** Arm implants are drawn for 4-wide arms; slim arms are 3 wide with the same inner edge. */
     private static final float SLIM=.75f;
     /** When set, drawn instead of the synced implants. Only the chamber view sets it, around its own draw. */
-    static CompoundTag override;
+    public static CompoundTag override;
 
     public ImplantLayer(RenderLayerParent<AbstractClientPlayer,PlayerModel<AbstractClientPlayer>> parent){super(parent);}
 
