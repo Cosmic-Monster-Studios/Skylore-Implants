@@ -36,6 +36,12 @@ public final class ImplantData extends SavedData {
         int n=0; for(var s:BodySlot.values()) if(slots.getCompound(s.id()).getString("id").equals(key)) n++; return n;
     }
     public static boolean has(Player p,String id) { return count(p,id)>0; }
+    /** Slot to implant id, read from the saved tags without decoding any stack. */
+    public static Map<BodySlot,String> loadout(Player p) {
+        var slots=slots(p); var out=new EnumMap<BodySlot,String>(BodySlot.class); String prefix=Augment.ID+":";
+        for(var s:BodySlot.values()) { String key=slots.getCompound(s.id()).getString("id"); if(key.startsWith(prefix)) out.put(s,key.substring(prefix.length())); }
+        return out;
+    }
     /** Client copy of what every nearby player wears, slot id to implant id, for rendering. */
     private static final Map<UUID,CompoundTag> WORN=new HashMap<>();
     public static CompoundTag worn(UUID player) { return WORN.getOrDefault(player,new CompoundTag()); }

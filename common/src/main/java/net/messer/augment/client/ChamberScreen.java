@@ -46,12 +46,16 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
         addRenderableWidget(Button.builder(Component.literal("Finish & exit"),b->onClose()).bounds(leftPos+imageWidth-100,topPos+imageHeight-23,90,17).build());
     }
     private int owned(String id){int n=0;for(var s:minecraft.player.getInventory().items)if(s.is(Augment.IMPLANTS.get(id).get()))n+=s.getCount();return n;}
-    @Override protected void containerTick(){super.containerTick();var list=choices();for(int i=0;i<installButtons.size();i++)installButtons.get(i).active=installed()<0&&owned(list.get(page*rows+i).id())>0;remove.active=installed()>=0;}
+    private boolean canInstall(ImplantCatalog.Definition d){return ImplantLoadout.canInstall(menu.loadout(),selected,d.id());}
+    @Override protected void containerTick(){super.containerTick();var list=choices();for(int i=0;i<installButtons.size();i++)installButtons.get(i).active=installed()<0&&owned(list.get(page*rows+i).id())>0&&canInstall(list.get(page*rows+i));remove.active=installed()>=0;}
     @Override protected void renderBg(GuiGraphics g,float delta,int mx,int my){
         int x=leftPos,y=topPos,w=imageWidth,h=imageHeight;
         g.fill(x-1,y-1,x+w+1,y+h+1,0xff3bdaca);g.fill(x,y,x+w,y+h,0xff09151e);
         g.fill(x+1,y+1,x+w-1,y+29,0xff112833);g.fill(x+leftWidth,y+35,x+leftWidth+1,y+h-28,0xff2b4853);
         g.drawString(font,"AUGMENT / MODIFICATION CHAMBER",x+10,y+11,0xffbdf9ef,false);
+        var loadout=menu.loadout();int draw=ImplantLoadout.draw(loadout),supply=ImplantLoadout.supply(loadout);
+        String power="POWER "+draw+" / "+supply;int powerColor=draw>supply?0xffff6b6b:draw==supply?0xffffc857:0xff64e8d3,powerX=x+w-10-font.width(power);
+        g.drawString(font,power,powerX,y+11,powerColor,false);g.fill(powerX,y+24,x+w-10,y+26,powerColor);
         int center=x+leftWidth/2, modelBottom=y+h-139;
         g.fill(x+10,y+37,x+leftWidth-10,y+h-130,0xff10222c);
         for(int line=y+39;line<y+h-130;line+=10)g.fill(x+11,line,x+leftWidth-11,line+1,0xff15303c);
@@ -73,10 +77,17 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
             g.renderItem(new ItemStack(Augment.IMPLANTS.get(d.id()).get()),rx+2,ry+6);
             String label=font.plainSubstrByWidth(d.name(),w-leftWidth-91);
             g.drawString(font,label,rx+23,ry+5,0xffe3f2f2,false);
-            g.drawString(font,isInstalled?"INSTALLED":"In inventory: "+owned(d.id()),rx+23,ry+17,isInstalled?0xff5ff6c8:0xff80a2af,false);
+            int owned=owned(d.id());boolean blocked=installed()<0&&owned>0&&!canInstall(d);
+            String cost=d.supply()>0?"+"+d.supply()+" supply":d.power()+" power";
+            String stock="In inventory: "+owned+"  |  "+cost;
+            if(font.width(stock)>w-leftWidth-95)stock="x"+owned+"  |  "+cost; // short form so the Install button never covers the cost
+            g.drawString(font,isInstalled?"INSTALLED":stock,rx+23,ry+17,isInstalled?0xff5ff6c8:blocked?0xffff6b6b:0xff80a2af,false);
         }
         if(list.isEmpty())g.drawString(font,"No compatible implants",rx,y+68,0xff8ba8b3,false);
-        g.drawString(font,"Hover for implant details.",x+10,y+h-18,0xff73909e,false);
+        if(draw>supply){
+            var warning=font.split(Component.literal("Over power limit: bonuses paused. Remove implants to install more."),w-118);
+            for(int i=0;i<warning.size();i++)g.drawString(font,warning.get(i),x+10,y+h-14-warning.size()*9/2+i*9,powerColor,false);
+        } else g.drawString(font,"Hover for implant details.",x+10,y+h-18,0xff73909e,false);
     }
     private int countInstalled(){int n=0;for(int i=0;i<10;i++)if(menu.implants.get(i)>0)n++;return n;}
     @Override protected void renderLabels(GuiGraphics g,int x,int y){}
@@ -88,6 +99,7 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
                 var d=list.get(page*rows+row);var text=new ArrayList<net.minecraft.util.FormattedCharSequence>();
                 text.add(Component.literal(d.name()).withStyle(net.minecraft.ChatFormatting.AQUA).getVisualOrderText());
                 for(String line:d.description().split("\n"))if(!line.isBlank())text.addAll(font.split(Component.literal(line),Math.min(230,width-30)));
+                for(var line:Augment.powerLines(d))text.addAll(font.split(line,Math.min(230,width-30)));
                 g.renderTooltip(font,text,mx,my);
             }
         }

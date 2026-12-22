@@ -4,6 +4,7 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import java.util.*;
 public final class ChamberMenu extends AbstractContainerMenu {
     public final BlockPos pos;
     public final ContainerData implants=new SimpleContainerData(10);
@@ -21,6 +22,12 @@ public final class ChamberMenu extends AbstractContainerMenu {
             implants.set(s.ordinal(),index+1);
         }
     }
+    /** Slot to implant id from the synced data, for the screen. */
+    public Map<BodySlot,String> loadout() {
+        var out=new EnumMap<BodySlot,String>(BodySlot.class);
+        for(var s:BodySlot.values()) { int i=implants.get(s.ordinal())-1; if(i>=0 && i<ImplantCatalog.ALL.size()) out.put(s,ImplantCatalog.ALL.get(i).id()); }
+        return out;
+    }
     @Override public boolean stillValid(Player p) {
         return p.isAlive() && p.level().getBlockEntity(pos) instanceof ChamberEntity be && be.owns(p) && p.distanceToSqr(pos.getX()+.5,pos.getY(),pos.getZ()+.5)<4;
     }
@@ -35,7 +42,7 @@ public final class ChamberMenu extends AbstractContainerMenu {
             if(!p.getInventory().add(stack)) p.drop(stack,false);
         } else if(button>=32 && button<32+ImplantCatalog.ALL.size()) {
             var d=ImplantCatalog.ALL.get(button-32); var s=selectedSlot;
-            if(!d.fits(s)||!ImplantData.stack(p,s).isEmpty()) return false;
+            if(!d.fits(s)||!ImplantData.stack(p,s).isEmpty()||!ImplantLoadout.canInstall(ImplantData.loadout(p),s,d.id())) return false;
             int source=-1;
             for(int i=0;i<p.getInventory().getContainerSize();i++) if(p.getInventory().getItem(i).is(Augment.IMPLANTS.get(d.id()).get())) {source=i;break;}
             if(source<0) return false;
