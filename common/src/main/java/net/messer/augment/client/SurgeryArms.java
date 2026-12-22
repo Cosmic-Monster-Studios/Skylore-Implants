@@ -27,7 +27,7 @@ final class SurgeryArms {
         for(int side=-1;side<=1;side+=2)b.rail(side*(6+scene.railShift()),rig.back());
         b.arm(rig.claw(),true,rig.back());b.arm(rig.torch(),false,rig.back());
         // Both arms work from one side when the implant is far off center, which leaves the other side's arm idle.
-        if(rig.clawSide()==rig.torchSide()&&!scene.onScreen())b.parked(-rig.clawSide(),rig.back());
+        if(rig.clawSide()==rig.torchSide()&&!scene.onScreen())b.arm(ArmRig.parked(-rig.clawSide(),rig.back()),true,rig.back());
         float since=scene.sincePulse();
         if(since>=0&&since<SPARK_TICKS)b.sparks(scene,since,rig.torch().hand(),patientScale,rig.back());
         b.done();
@@ -36,7 +36,7 @@ final class SurgeryArms {
     /** One pair of rails with both arms idle. */
     static void drawParked(PoseStack pose,MultiBufferSource buffers,int light,boolean back){
         var b=new Boxes(pose,buffers,light,1);
-        for(int side=-1;side<=1;side+=2){b.rail(side*6,back);b.parked(side,back);}
+        for(int side=-1;side<=1;side+=2){b.rail(side*6,back);b.arm(ArmRig.parked(side,back),true,back);}
         b.done();
     }
 
@@ -52,16 +52,16 @@ final class SurgeryArms {
         void done(){pose.popPose();}
 
         void rail(float x,boolean back){box(x,15.75f,back?4.5f:-5.4f,.9f,28.5f,.6f,RAIL,false);}
-        /** An idle arm. Most implants are near the middle, where the claw works from the right (+x). */
-        void parked(int side,boolean back){arm(ArmRig.parked(side,back),side>0,back);}
+        /** The tool folds into the wrist, so a parked arm looks the same with either. */
         void arm(ArmRig.Arm arm,boolean claw,boolean back){
             Vector3f c=arm.carriage(),e=arm.elbow(),h=arm.hand();
             box(c.x,c.y,c.z,2,2.2f,1.6f,BODY,false);box(c.x,c.y,c.z,.7f,.7f,1.9f,LAMP,true);
             link(c,e);box(e.x,e.y,e.z,1.7f,1.7f,1.7f,JOINT,false);link(e,h);
-            if(claw){
-                box(h.x,h.y,h.z,.8f,2.8f,.8f,BODY,false);
-                for(int i=-1;i<=1;i+=2)box(h.x,h.y+i*1.3f,h.z,1.8f,.6f,.9f,STEEL,false);
-            } else box(h.x,h.y,h.z+(back?-.45f:.45f),.5f,.5f,.9f,FLAME,true); // points at the patient
+            float tool=Math.min(1,4*arm.extension());
+            // The torch's wrist draws in as its tip comes out, or it would hide the weld.
+            box(h.x,h.y,h.z,.8f,claw?2.8f:2.8f-2*tool,.8f,BODY,false);
+            if(claw)for(int i=-1;i<=1;i+=2)box(h.x,h.y+i*1.3f,h.z,1.8f*tool,.6f*tool,.9f*tool,STEEL,false);
+            else box(h.x,h.y,h.z+(back?-.45f:.45f)*tool,.5f*tool,.5f*tool,.9f*tool,FLAME,true); // points at the patient
         }
         /** A rod in a sleeve that covers its first part, so a stretched link looks telescopic. */
         private void link(Vector3f from,Vector3f to){

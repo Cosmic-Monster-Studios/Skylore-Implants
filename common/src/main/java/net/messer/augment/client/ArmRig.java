@@ -11,7 +11,8 @@ import org.joml.Vector3f;
 final class ArmRig {
     /** An implant's box where it is worn on an unscaled player. */
     record Bounds(Vector3f min,Vector3f max,boolean back){}
-    record Arm(Vector3f carriage,Vector3f elbow,Vector3f hand){}
+    /** {@code extension} is 0 when parked and 1 with the hand where it works. */
+    record Arm(Vector3f carriage,Vector3f elbow,Vector3f hand,float extension){}
     /**
      * The sides are those of the rails the arms ride, -1 or 1. {@code implantOffset} is from the implant's place
      * on the (patient-scaled) body, and {@code implantScale} is relative to its size there.
@@ -49,14 +50,16 @@ final class ArmRig {
         var tip=new Vector3f(c.x+torchSide*Math.min(dim.x/2,2)*(offCenter?.2f:1),
             Math.min(28.4f,c.y)+1.6f*weld*(float)Math.sin(.35f*ticks),contact+out*.3f);
         boolean high=c.y>18;
-        var reached=arm(clawSide,grip,reach,offCenter?3:0,back,high); // the claw before it began to fold
-        var claw=arm(clawSide,grip,reach*(1-fold),offCenter?3:0,back,high);
-        var torch=arm(torchSide,tip,weld*(1-fold),offCenter?-3:0,back,high);
+        // On a shared rail the torch stays above the claw, which leaves the top first and returns last.
+        float lift=offCenter?3:0;
+        var reached=arm(clawSide,grip,reach,-lift,back,high); // the claw before it began to fold
+        var claw=arm(clawSide,grip,reach*(1-fold),-lift,back,high);
+        var torch=arm(torchSide,tip,weld*(1-fold),lift,back,high);
 
         boolean refused=ended>=0&&!done,takenAway=install?refused:ended>=0&&done;
         // While the claw unfolds with a new implant, or takes one away, the implant rides in it.
         if(install&&ticks<12)implant.add(reached.hand()).sub(grip);
-        if(takenAway)implant.add(claw.hand()).sub(reached.hand());
+        if(takenAway)implant.sub(reached.hand()).mul(1-fold).add(claw.hand()); // closer as it shrinks, so no gap opens
         if(install)scale*=ease(ticks/4);
         if(takenAway)scale*=1-fold;
         else if(refused){implant.lerp(c,fold);scale+=(1-scale)*fold;} // a removal that did not happen
@@ -85,7 +88,7 @@ final class ArmRig {
         elbow.x=Math.clamp(elbow.x,-6.6f,6.6f);
         elbow.y=Math.clamp(elbow.y,1.6f,29.8f);
         elbow.z=back?Math.clamp(elbow.z,high?3.9f:2.1f,5.6f):Math.clamp(elbow.z,-6.8f,high?-4:-2.1f);
-        return new Arm(carriage,elbow,hand);
+        return new Arm(carriage,elbow,hand,extend);
     }
 
     private static Vector3f clampHand(Vector3f v){

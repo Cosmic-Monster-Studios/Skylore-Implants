@@ -63,7 +63,7 @@ Units are pixels (1/16 block) in **chamber space**: origin at the block's bottom
 
 - Four rails run up the corners at x = ±6: z = -5.4 in front and 4.5 at the back. Each carries one arm. The front pair works on front implants, the back pair on back implants (existing `onBack` rule).
 - An idle arm is parked at y = 28 with its hand beside its carriage and its elbow hanging down. Idle arms are visible in the world at all times.
-- The claw takes the side nearest the implant (+x if it is within .5 of the center). The torch takes the other side. If the implant is more than 3 px off center, both use the near side, the claw 3 px above it and the torch 3 px below.
+- The claw takes the side nearest the implant (+x if it is within .5 of the center). The torch takes the other side. If the implant is more than 3 px off center, both use the near side, the torch 3 px above it and the claw 3 px below, so that their carriages never pass each other on the rail.
 - Both arm links are nominally 4.75 px and telescope: the elbow is clamped inside the chamber and each link is drawn at whatever length results.
 - An implant is carried at reduced size, because the gap in front of the face is under 3 px. It grows to full size as it is pressed on.
 
@@ -79,13 +79,14 @@ start = (claw*4.2, hold.y+(hold.y>18?-6:6), hold.z)
 implant = lerp(press, lerp(carry,start,hold), c);   scale = small+(1-small)*press
 grip  = (clamp(implant.x+claw*min(dim.x*scale/2,2.2),-6.8,6.8), implant.y, hold.z)
 tip   = (c.x+torch*min(dim.x/2,2)*(side?.2:1), min(28.4,c.y)+1.6*weld*sin(.35*T), contact+out*.3)
-// arm(side, goal, ext, dy): ext = reach (claw) or weld (torch), each times 1-ease(ended/10); dy = side?±3:0
+// arm(side, goal, ext, dy): ext = reach (claw) or weld (torch), each times 1-ease(ended/10); dy = side?(torch 3, claw -3):0
 base  = (side*6, clamp(goal.y+dy,6,29), railZ);   carriage = lerp(ext, (side*6,28,railZ), base)
 hand  = carriage + lerp(ext, (-side*.9,0,0), goal-base)
 d = hand-carriage; u = d/|d|; hint = (-side,-5,0); w = normalize(hint-u*dot(hint,u))
 elbow = carriage + d/2 + w*sqrt(max(0,4.75²-|d|²/4))
 elbow clamped to x ±6.6, y 1.6..29.8, z front -6.8..(c.y>18?-4:-2.1), z back (c.y>18?3.9:2.1)..5.6
-// while the claw is unfolding (install, T<12) or carrying it off after the end: implant = clawHand-(grip-implant)
+// while the claw is unfolding (install, T<12): implant = clawHand-(grip-implant)
+// while it carries it off after the end: implant = clawHand+(implant-clawHand at the end)*(1-ease(ended/10))
 ```
 
 ### What they look like
@@ -99,9 +100,10 @@ Everything is boxes textured with a plain area of `chamber_metal.png` and tinted
 | Link: sleeve over rod | sleeve 1.5 thick over 55% of the link, rod .95 | `3e4a58`, `96a4b2` |
 | Elbow | 1.7 cube | `d69636` |
 | Claw | two 1.8 x .6 x .9 fingers, 2.6 apart, on a .8 x 2.8 x .8 palm | `96a4b2`, `3e4a58` |
-| Torch tip | .5 thick, .9 long, full-bright | `ffc878` |
+| Torch | a .5 thick, .9 long, full-bright tip on a .8 x .8 x .8 wrist | `ffc878`, `3e4a58` |
 | Sparks | a 1.1 glow at the tip for 6 ticks after each burst, and 12 cubes of .34 flying out and falling | `fffae1`, `ffe9a8` |
 
+- Tools fold into the wrist: the claw's fingers and the torch's tip grow out over the first quarter of the arm's extension (size = min(1, 4*ext)). The torch's wrist is .8 x 2.8 x .8 when folded, like the claw's palm, so every parked arm looks the same.
 - The flash uses the white overlay that creepers use. It is skipped when the vanilla **Hide Lightning Flashes** option is on.
 - On the chamber screen the rails slide in from 8 px further out during the first 12 ticks and leave the same way. The arms are not drawn there while idle. The view zooms to 80% of the normal focus zoom so both arms fit, and turns 20 degrees for front implants (150 for the back, as now).
 - The scan line, status text and progress bar stay. The flat sparks on the screen are replaced by the ones above.

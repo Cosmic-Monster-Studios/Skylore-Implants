@@ -12,8 +12,11 @@ class SurgerySceneTest {
     private static SurgeryScene scene(Surgery.Op op,BodySlot slot,float ticks,float ended,boolean done,boolean onScreen){
         return new SurgeryScene(op,slot,implant(slot),ticks,ended,done,onScreen);
     }
-    /** From the claw's hand to the implant, up to the constant place of the implant on the body. */
-    private static Vector3f held(ArmRig.Pose pose){return new Vector3f(pose.implantOffset()).sub(pose.claw().hand());}
+    /** From the claw's hand to the implant. */
+    private static Vector3f held(SurgeryScene scene){
+        var b=ImplantModels.bounds(scene.implant(),scene.slot().id());var pose=scene.pose(1);
+        return new Vector3f(b.min()).add(b.max()).mul(.5f).add(pose.implantOffset()).sub(pose.claw().hand());
+    }
     private static void near(Vector3f expected,Vector3f actual,String at){assertTrue(expected.distance(actual)<1e-3f,()->at+": expected "+expected+" but was "+actual);}
 
     @Test void railsStayInPlaceInTheWorld(){
@@ -35,15 +38,15 @@ class SurgerySceneTest {
     }
     @Test void carriedImplantSlidesWithItsArm(){
         for(var slot:SLOTS){
-            var held=held(scene(INSTALL,slot,0,-1,false,true).pose(1));
-            for(float t=0;t<12;t+=.25f)near(held,held(scene(INSTALL,slot,t,-1,false,true).pose(1)),slot+" tick "+t);
+            var held=held(scene(INSTALL,slot,0,-1,false,true));
+            for(float t=0;t<12;t+=.25f)near(held,held(scene(INSTALL,slot,t,-1,false,true)),slot+" tick "+t);
             for(int stop:new int[]{5,20,45,60})slidesAway(INSTALL,slot,stop,false);
             slidesAway(REMOVE,slot,36,true);
         }
     }
     private static void slidesAway(Surgery.Op op,BodySlot slot,int stop,boolean done){
-        var held=held(scene(op,slot,stop,0,done,true).pose(1));
-        for(float e=0;e<=10;e+=.25f)near(held,held(scene(op,slot,stop,e,done,true).pose(1)),slot+" "+op+" "+stop+" ended "+e);
+        var held=held(scene(op,slot,stop,0,done,true));
+        for(float e=0;e<=10;e+=.25f)near(new Vector3f(held).mul(1-ArmRig.ease(e/10)),held(scene(op,slot,stop,e,done,true)),slot+" "+op+" "+stop+" ended "+e);
     }
     @Test void implantOnTheBodyIgnoresTheRails(){
         for(var slot:SLOTS)for(float e=0;e<=10;e++){

@@ -48,6 +48,7 @@ class ArmRigTest {
     private static void near(Vector3f expected,Vector3f actual,String at){assertTrue(expected.distance(actual)<1e-3f,()->at+": expected "+expected+" but was "+actual);}
     private static void same(ArmRig.Arm expected,ArmRig.Arm actual,String at){
         near(expected.carriage(),actual.carriage(),at);near(expected.elbow(),actual.elbow(),at);near(expected.hand(),actual.hand(),at);
+        assertEquals(expected.extension(),actual.extension(),1e-4,at);
     }
 
     @Test void everyPlacementIsCovered(){assertEquals(59,placements().size());}
@@ -112,7 +113,24 @@ class ArmRigTest {
     }
     private static void movesWithTheClaw(Op op,Placement p,int stop,boolean done){
         var b=p.bounds();var held=fromHand(b,ArmRig.pose(op,b,stop,0,done,1));
-        for(float e=0;e<=Surgery.FOLD_TICKS;e+=.25f)near(held,fromHand(b,ArmRig.pose(op,b,stop,e,done,1)),p+" "+op+" "+stop+" ended "+e);
+        // It shrinks on the way, and so does its distance from the hand, or a gap would open between them.
+        for(float e=0;e<=Surgery.FOLD_TICKS;e+=.25f)near(new Vector3f(held).mul(1-ArmRig.ease(e/Surgery.FOLD_TICKS)),fromHand(b,ArmRig.pose(op,b,stop,e,done,1)),p+" "+op+" "+stop+" ended "+e);
+    }
+    @Test void carriagesOnOneRailNeverPassEachOther(){
+        var shared=new HashSet<String>();
+        each(.25f,1,(at,previous,pose)->{
+            if(pose.clawSide()!=pose.torchSide())return;
+            shared.add(at.substring(0,at.indexOf(" Run")));
+            float claw=pose.claw().carriage().y,torch=pose.torch().carriage().y;
+            assertTrue(torch>=claw-1e-4f,()->at+" torch at "+torch+" is below the claw at "+claw);
+        });
+        assertFalse(shared.isEmpty());
+    }
+    @Test void extensionRunsFromParkedToReached(){
+        assertEquals(0,ArmRig.parked(1,false).extension());
+        for(var p:placements()){
+            assertEquals(1,ArmRig.pose(INSTALL,p.bounds(),40,-1,false,1).claw().extension());assertEquals(1,ArmRig.pose(INSTALL,p.bounds(),40,-1,false,1).torch().extension());
+        }
     }
     @Test void clawStaysShortOfTheSideWalls(){
         each(.25f,1,(at,previous,pose)->assertTrue(Math.abs(pose.claw().hand().x)<=6.8f+1e-4f,()->at+" hand at "+pose.claw().hand()));
