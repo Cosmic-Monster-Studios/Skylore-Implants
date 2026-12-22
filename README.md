@@ -13,9 +13,13 @@ The 1.20.1 Forge build this replaces lived on Architectury API. That dependency 
 1. Craft a Modification Chamber, or find it and the implant items in the **Skylore Implants** creative tab.
 2. Place it on a floor with two free blocks above the floor. The doorway faces you.
 3. Carry an implant and walk into the chamber. The six door leaves close over 1.4 seconds, then the augmentation screen opens.
-4. Select **head, torso, right/left eye, right/left hand, right/left arm, or right/left leg**. Hover an implant to read its effect. The list shows all compatible implants and how many you carry.
-5. Install consumes one item. Each body slot holds one implant, and each implant draws power from a limited supply (see below). Remove returns that item with its data components intact; a full inventory drops the returned item at your position.
+4. Select **head, torso, right/left eye, right/left hand, right/left arm, or right/left leg**. Choosing a slot moves the view to that part, and choosing it again returns to the full body. Hover an implant to read its effect and preview it on your body. The list shows all compatible implants and how many you carry.
+5. Install is a short surgery that takes 2 seconds and consumes one item when it finishes; Remove takes 1 second. Each body slot holds one implant, and each implant draws power from a limited supply (see below). Remove returns that item with its data components intact; a full inventory drops the returned item at your position.
 6. Choose **Finish & exit**, or press Escape, to reopen the chamber. Walk out through the front.
+
+**Surgery.** A scan line, sparks and a progress bar run while the chamber works, and players nearby hear it and can see sparks at the body part. The other chamber buttons wait until it ends. Closing the screen, dying or leaving the chamber cancels it: nothing is consumed and nothing changes. Everything is checked again at the end, so if the item is gone by then, nothing is installed.
+
+**Preview and camera.** Hovering a list row shows that implant in the selected slot with a `PREVIEW` label, even if you do not own it or cannot power it. Only you see it, and only in the chamber screen. The character turns around to show implants that sit on your back. Armour, held items and capes are hidden in this view so they do not cover implants.
 
 The left panel displays your actual player model with a short zoom-in transition. Hyper Vision Lens uses **Z** to zoom while playing; rebind it in Controls. Installed implants survive death, dimension travel, and restarts.
 

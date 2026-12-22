@@ -94,7 +94,7 @@ non-creative play, and the effects that need a mob or a fight to observe (shield
 targeting, ore bonus drops, fall damage, bow draw speed). Those code paths compile and are wired to
 the same events as the tested ones, but they were not exercised here.
 
-# 0.3.0: power and set bonuses
+# 0.3.0: power, set bonuses and chamber surgery
 
 Checked on 2026-12-22 against **Minecraft 1.21.1, NeoForge 21.1.248**, using a development client
 (`:neoforge:runClient`) joined to a development dedicated server (`:neoforge:runServer`) on a virtual
@@ -103,7 +103,7 @@ display. The packaged jar was built but not installed or loaded in a game.
 ## Build and unit tests
 
 `gradlew :neoforge:build` succeeds and produces `skylore-implants-neoforge-0.3.0+1.21.1.jar`.
-`ImplantLoadoutTest`: 12 tests, 0 failures.
+`ImplantLoadoutTest`: 12 tests, 0 failures. `SurgeryTest`: 5 tests, 0 failures.
 
 ## A world saved by 0.2.0
 
@@ -140,10 +140,58 @@ Run while the features were written, on the same kind of setup.
   timed block breaking, ordering only).
 - Removing a Power Core paused the leg and eye pair bonuses; putting it back restored them.
 
+## Chamber surgery: server
+
+Run on the same kind of setup while the features were written.
+
+| Check | Observed |
+| --- | --- |
+| install and removal | the item moved only when the surgery finished; a second click used no second item |
+| Escape, `/kill` (keepInventory) or disconnect during an install | item kept, slot empty |
+| Escape during a removal | implant stayed installed |
+| `/clear` during an install, or the chamber broken | nothing installed |
+| removal with a full survival inventory | the implant dropped with its custom name |
+| enchanted implant | enchantment intact after install, server restart and removal |
+| sounds | with temporary logging in the server, the start, pulse, finish and cancel sounds were played once each at the expected moments |
+
+In creative with a full inventory a removed implant is dropped, and vanilla then discards it when the
+player picks it up.
+
+## Chamber surgery: screen
+
+| Check | Observed |
+| --- | --- |
+| camera | all 10 slots centre their part; clicking the slot again returns to the full body; the turn to a back implant is continuous (checked with the move temporarily slowed) |
+| preview | shows on the matching side, over an installed implant too; seen on the back for Nano Processor and Cybernetic Spine |
+| armour, sword, shield, cape | hidden in the view; inventory unchanged afterwards (the cape was a temporary test texture) |
+| progress | name, rising percentage and bar for install and removal; scan line; sparks after the pulses; no backwards step in the captured frames |
+| buttons | only Finish & exit usable during surgery, page arrow included; normal again after a finish, after a refusal (`/clear` mid-install) and after a window resize mid-surgery |
+| GUI scale 4 | a long name moves to its own line and is shortened; `PREVIEW` moves below the implant count |
+| slim skin | arms fit and centre |
+
+## Two players
+
+A second client watched from outside the chamber.
+
+- The hover preview did not appear on the player in the world; the implant did once installed.
+- The start, grindstone and finish sounds showed as subtitles (there is no audio device).
+- Sparks showed, but faintly: a few small particles, seen at one pulse of the captured install.
+- Servo Motor Arm against a raised shield: the shield's cooldown lasted 4.9 s with one arm and 7.9 s
+  with a pair, measured from screen recordings.
+
+## Automated testing
+
+The external Marionette suite has not been run against this build. It must now wait 40 ticks after an
+install and 20 after a removal, and will see 14 synced values on the chamber menu instead of 10: the
+10 slots, then the surgery's operation, slot, elapsed ticks and implant index.
+
 ## Not verified
 
 - The packaged jar, a production client or server, and any modpack.
-- A second player: the Servo Motor Arm shield disable (single or pair) and how others see anything.
+- Sounds by ear, and the cancel sound as heard by a second player.
+- A second player's view of a removal, or of sparks from any angle but the front.
+- A real account cape, and an elytra.
+- Surgery across a dimension change.
 - Bow draw speed with the Pulse Wrist (only a crossbow was tried).
 - Exact mining multipliers, and Cybernetic Hand on its own.
 - The over-limit pause for the client-side zoom and target display.
