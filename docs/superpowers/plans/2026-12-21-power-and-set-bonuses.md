@@ -43,7 +43,7 @@ A pair is the same implant in the right and left slot of one body part. One arm 
 | optic_enhancer | chests, barrels, spawners | also ender chests and shulker boxes | `Also reveals ender chests and shulker boxes.` |
 | holo_display_arm | name and health | also armor points | `Also shows the target's armor.` |
 | hydraulic_limbs | +0.5 reach | +0.75 reach | `Reach bonus increases to 0.75 blocks.` |
-| mech_tendons | +10% mining, +15% swim | +15% mining, +25% swim | `+15% mining speed. +25% swim speed.` |
+| mech_tendons | +10% mining, +15% swim | +15% mining, +25% swim | `Bonuses increase to 15% mining and 25% swim speed.` |
 | nano_weave_muscle | 25% knockback resistance | 35% | `Knockback resistance increases to 35%.` |
 | plasma_pulse_arm | 2 s fire | 4 s fire | `Burn lasts 4 seconds.` |
 | servo_motor_arm | shield disabled 100 ticks | 160 ticks | `Shields stay disabled for 8 seconds.` |

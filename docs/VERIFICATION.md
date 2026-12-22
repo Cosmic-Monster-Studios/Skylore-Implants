@@ -98,12 +98,23 @@ the same events as the tested ones, but they were not exercised here.
 
 Checked on 2026-12-22 against **Minecraft 1.21.1, NeoForge 21.1.248**, using a development client
 (`:neoforge:runClient`) joined to a development dedicated server (`:neoforge:runServer`) on a virtual
-display. The packaged jar was built but not installed or loaded in a game.
+display. The packaged jar was then loaded from the `mods` folder of a server and a client with none of the
+project's own classes, still through the development launcher.
 
 ## Build and unit tests
 
 `gradlew :neoforge:build` succeeds and produces `skylore-implants-neoforge-0.3.0+1.21.1.jar`.
 `ImplantLoadoutTest`: 17 tests, 0 failures. `SurgeryTest`: 5 tests, 0 failures.
+
+## Packaged jar and mismatched versions
+
+| Check | Observed |
+| --- | --- |
+| packaged 0.3.0 jar on server and client | no errors from the mod; joined, previewed and installed a Cybernetic Spine (`2 / 12`, item used) |
+| original 0.2.0 jar (built from `159da9c`) joining that server | refused at login, naming Skylore Implants; never entered the world |
+
+NeoForge's refusal text names the two network versions the wrong way round. The numbers in it are network
+versions (1 for 0.2.0, 2 for 0.3.0), not mod versions.
 
 ## A world saved by 0.2.0
 
@@ -124,6 +135,9 @@ Processor, Nano Skin, two Hyper Legs, two Bio Optic Eyes, Nano Weave Muscle and 
 In a second copy of the same save, the Nano Skin entry was renamed to an implant ID that does not exist.
 The server started, the chamber opened, the slot read Empty and counted 0 power (`15 / 12`), and another
 implant could be removed. The unknown entry stayed in the saved data.
+
+An installed Mech Jaw was given a component that does not exist. The slot still showed it as installed, the
+meter counted it, and removing it returned a plain Mech Jaw.
 
 ## Power limit and bonuses
 
@@ -189,7 +203,7 @@ install and 20 after a removal, and will see 14 synced values on the chamber men
 
 ## Not verified
 
-- The packaged jar, a production client or server, and any modpack.
+- A normal (non-development) client or server installation, and any modpack.
 - Sounds by ear, and the cancel sound as heard by a second player.
 - A second player's view of sparks from any angle but the front, and a removal's sounds at a second player.
 - Extra or forged button presses from a modified client, apart from a double-click and forced installs at full
