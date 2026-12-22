@@ -27,6 +27,49 @@ class ImplantLoadoutTest {
         assertTrue(complete(of(HEAD,"nano_processor",R_LEG,"nano_weave_muscle",TORSO,"nano_bloodstream"),ImplantSet.NANO));
         assertFalse(complete(of(HEAD,"nano_processor",TORSO,"nano_skin"),ImplantSet.NANO));
     }
+    static void assertNeedsEvery(ImplantSet set,Map<BodySlot,String> worn){
+        assertTrue(complete(worn,set),set+" "+worn);
+        for(var s:worn.keySet()){var less=new EnumMap<>(worn);less.remove(s);assertFalse(complete(less,set),set+" without "+worn.get(s));}
+    }
+    @Test void everySetNeedsAllItsMembers(){
+        assertNeedsEvery(ImplantSet.NANO,of(HEAD,"nano_processor",R_LEG,"nano_weave_muscle",TORSO,"nano_skin"));
+        assertNeedsEvery(ImplantSet.CYBER,of(HEAD,"cyber_brain",R_ARM,"cyber_arm",R_HAND,"cybernetic_hand"));
+        assertNeedsEvery(ImplantSet.PULSE,of(TORSO,"impulse_booster",R_ARM,"plasma_pulse_arm",R_HAND,"pulse_wrist"));
+        assertNeedsEvery(ImplantSet.PULSE,of(TORSO,"pulse_enhancer",R_ARM,"plasma_pulse_arm",R_HAND,"pulse_wrist"));
+    }
+    @Test void setsPauseWhileOverloaded(){
+        var m=of(HEAD,"cyber_brain",R_ARM,"cyber_arm",R_HAND,"cybernetic_hand",R_EYE,"bio_optic_eye",L_EYE,"bio_optic_eye",R_LEG,"hyper_legs");
+        assertEquals(12,draw(m));assertTrue(complete(m,ImplantSet.CYBER));
+        m.put(L_LEG,"hyper_legs");assertFalse(complete(m,ImplantSet.CYBER));
+    }
+    @Test void everyBodyPartPairs(){
+        assertTrue(pair(of(R_EYE,"bio_optic_eye",L_EYE,"bio_optic_eye"),"bio_optic_eye"));
+        assertTrue(pair(of(R_ARM,"servo_motor_arm",L_ARM,"servo_motor_arm"),"servo_motor_arm"));
+        assertTrue(pair(of(R_HAND,"pulse_wrist",L_HAND,"pulse_wrist"),"pulse_wrist"));
+        assertTrue(pair(of(R_LEG,"hyper_legs",L_LEG,"hyper_legs"),"hyper_legs"));
+    }
+    static void costs(Map<String,String> into,int power,int supply,String ids){for(var id:ids.split(" "))into.put(id,power+"/"+supply);}
+    /** Copied from the Design in the power plan, not from implants.json, so a wrong value there shows up. */
+    @Test void drawAndSupplyMatchTheDesign(){
+        var want=new TreeMap<String,String>();
+        costs(want,0,6,"power_core");costs(want,0,3,"techno_core");costs(want,0,0,"cortex_connector");
+        costs(want,1,0,"augment_brain_chip giga_ear mech_jaw mind_link virtual_assistant_node augmented_nervous_system "
+            +"bio_feedback_system energy_converter hyper_vision_lens holo_display_arm mech_tendons pulse_wrist");
+        costs(want,2,0,"cyber_brain data_hub neural_interface quantum_interface sensory_module augment_shield bio_skeleton "
+            +"cybernetic_spine impulse_booster nano_skin pulse_enhancer synthetic_heart synthetic_lungs bio_optic_eye digital_retina "
+            +"optic_enhancer cyber_arm hydraulic_limbs nano_weave_muscle plasma_pulse_arm servo_motor_arm cybernetic_hand hyper_legs");
+        costs(want,3,0,"nano_processor nano_bloodstream");
+        var got=new TreeMap<String,String>();
+        for(var d:ImplantCatalog.ALL)got.put(d.id(),d.power()+"/"+d.supply());
+        assertEquals(want,got);
+    }
+    @Test void exactlyTheBonusImplantsHavePairText(){
+        var want=Set.of("bio_optic_eye","digital_retina","hyper_vision_lens","optic_enhancer","holo_display_arm","hydraulic_limbs",
+            "mech_tendons","nano_weave_muscle","plasma_pulse_arm","servo_motor_arm","pulse_wrist","hyper_legs");
+        var got=new TreeSet<String>();
+        for(var d:ImplantCatalog.ALL)if(d.pair()!=null&&!d.pair().isBlank())got.add(d.id());
+        assertEquals(new TreeSet<>(want),got);
+    }
     @Test void setIdsExist(){for(var s:ImplantSet.values())for(var any:s.needs)for(var id:any)assertNotNull(ImplantCatalog.find(id),id);}
     @Test void unknownIdDrawsNothing(){assertEquals(0,draw(of(HEAD,"gone")));}
 }

@@ -58,9 +58,10 @@ public final class AugmentNeoForge {
     }
 
     private void payloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(Loadout.TYPE,Loadout.STREAM_CODEC,
+        // Network version: also covers the chamber menu's layout, the catalog order and the power values; raise it when any changes.
+        event.registrar("2").playToClient(Loadout.TYPE,Loadout.STREAM_CODEC,
             (msg,ctx)->ctx.enqueueWork(()->ImplantData.client=msg.data()));
-        event.registrar("1").playToClient(Worn.TYPE,Worn.STREAM_CODEC,
+        event.registrar("2").playToClient(Worn.TYPE,Worn.STREAM_CODEC,
             (msg,ctx)->ctx.enqueueWork(()->ImplantData.worn(msg.player(),msg.slots())));
     }
 

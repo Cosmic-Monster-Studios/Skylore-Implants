@@ -30,7 +30,7 @@ Sounds are vanilla, played at the chamber so that nearby players hear them:
 | Finished | `BEACON_POWER_SELECT` | .5 / 1.5 |
 | Cancelled, or refused at the end | `PISTON_CONTRACT` | .4 / .8 |
 
-Each 8-tick pulse also sends 6 `ELECTRIC_SPARK` particles at the body part's height, for people watching from outside.
+Each 8-tick pulse also sends 12 `ELECTRIC_SPARK` particles (.35 horizontal spread) at the body part's height, for people watching from outside.
 
 ### Camera
 

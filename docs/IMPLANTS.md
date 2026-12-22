@@ -50,7 +50,7 @@ A pair is the same implant in the right and left slot of one body part. The pair
 | Hyper Vision Lens | l_eye, r_eye | Grants telescopic vision.  Keybind zooms FOV, like using a spyglass. | 1 | Stronger zoom. | spyglass | [Card](https://trello.com/c/XLMUbUyN) |
 | Impulse Booster | torso | Increases reaction time.  +15% attack speed. | 2 | | repeater | [Card](https://trello.com/c/8ASCDLXA) |
 | Mech Jaw | head | Increases bite force and vocal abilities.  Unarmed mining is stone-tier. Unarmed hits deal +1 damage. | 1 | | stone_pickaxe | [Card](https://trello.com/c/TnSGSFte) |
-| Mech Tendons | l_arm, r_arm, l_leg, r_leg | Reinforced artificial tendons.  +10% mining speed. +15% swim speed. | 1 | +15% mining speed. +25% swim speed. | kelp | [Card](https://trello.com/c/aXEd9YlZ) |
+| Mech Tendons | l_arm, r_arm, l_leg, r_leg | Reinforced artificial tendons.  +10% mining speed. +15% swim speed. | 1 | Bonuses increase to 15% mining and 25% swim speed. | kelp | [Card](https://trello.com/c/aXEd9YlZ) |
 | Mind Link | head | Connects to external networks.  Item and XP orbs within 12 blocks get Glowing. | 1 | | ender_eye | [Card](https://trello.com/c/bHMStfNB) |
 | Nano Bloodstream | torso | Enhances bodily functions at the cellular level.  Regeneration I while at 3 hearts or below. | 3 | | ghast_tear | [Card](https://trello.com/c/22YSiCpR) |
 | Cortex Connector |  | Placeholder. Effect and body slot are not specified yet. Cannot be installed. | 0 | | None | [Card](https://trello.com/c/Ch4PXFjM) |

@@ -1,7 +1,9 @@
 package net.messer.augment;
 import com.mojang.serialization.DynamicOps;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.*;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -21,7 +23,9 @@ public final class ImplantData extends SavedData {
     public static ItemStack stack(Player p,BodySlot slot) {
         var tag=slots(p).get(slot.id());
         if(!(tag instanceof CompoundTag compound)) return ItemStack.EMPTY;
-        return ItemStack.CODEC.parse(ops(p),compound).result().orElse(ItemStack.EMPTY);
+        // A component that no longer decodes must not hide the implant, since loadout() and count() read only the ID.
+        return ItemStack.CODEC.parse(ops(p),compound).result().orElseGet(()->BuiltInRegistries.ITEM
+            .getOptional(ResourceLocation.tryParse(compound.getString("id"))).map(ItemStack::new).orElse(ItemStack.EMPTY));
     }
     /** False, with nothing written, if the stack cannot be saved; the caller must then keep the item. */
     public static boolean store(Player p,BodySlot slot,ItemStack stack) {
@@ -34,7 +38,7 @@ public final class ImplantData extends SavedData {
     private static DynamicOps<Tag> ops(Player p) { return p.registryAccess().createSerializationContext(NbtOps.INSTANCE); }
     public static String id(ItemStack stack) {
         if(stack.isEmpty()) return "";
-        var key=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        var key=BuiltInRegistries.ITEM.getKey(stack.getItem());
         return key.getNamespace().equals(Augment.ID)?key.getPath():"";
     }
     public static int count(Player p,String id) {

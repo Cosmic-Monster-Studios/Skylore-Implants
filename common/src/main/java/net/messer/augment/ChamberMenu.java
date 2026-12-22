@@ -62,7 +62,7 @@ public final class ChamberMenu extends AbstractContainerMenu {
         var event=operation.tick();
         if(event==Surgery.Event.PULSE) {
             sound(p,SoundEvents.GRINDSTONE_USE,.25f,1.8f);
-            p.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK,pos.getX()+.5,p.getY()+operation.slot().height,pos.getZ()+.5,6,.2,.08,.2,.05);
+            p.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK,pos.getX()+.5,p.getY()+operation.slot().height,pos.getZ()+.5,12,.35,.08,.35,.05);
         } else if(event==Surgery.Event.DONE) {
             if(finish(p)) sound(p,SoundEvents.BEACON_POWER_SELECT,.5f,1.5f);
             else sound(p,SoundEvents.PISTON_CONTRACT,.4f,.8f);

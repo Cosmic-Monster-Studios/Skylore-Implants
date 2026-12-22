@@ -4,7 +4,7 @@ A Minecraft **1.21.1 NeoForge** mod with 39 functional cybernetic implants, a do
 
 ## Install
 
-Use Java 21, Minecraft 1.21.1, and NeoForge 21.1.248 or later in the 21.1.x series. Put the Skylore Implants jar in the `mods` directory on both the client and server. There is no other required dependency; the mod uses NeoForge's own registry and event APIs.
+Use Java 21, Minecraft 1.21.1, and NeoForge 21.1.248 or later in the 21.1.x series. Put the Skylore Implants jar in the `mods` directory on both the client and server; the server and every player need the same version of the mod. There is no other required dependency; the mod uses NeoForge's own registry and event APIs.
 
 The 1.20.1 Forge build this replaces lived on Architectury API. That dependency is gone: NeoForge 21.1 supplies everything the shared layer needed, so nothing else has to be installed alongside the jar. See [docs/PORTING.md](docs/PORTING.md) for what moved and where.
 

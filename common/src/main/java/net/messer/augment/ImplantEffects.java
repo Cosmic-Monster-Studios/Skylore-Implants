@@ -21,7 +21,8 @@ import java.util.*;
 public final class ImplantEffects {
     private static final Map<Player,Map<Holder<MobEffect>,MobEffectInstance>> OWNED=new WeakHashMap<>();
     public static boolean has(Player p,String id){return ImplantData.has(p,id);}
-    /** Both helpers are false while over the power limit. The has() check skips building a loadout for non-wearers. */
+    /** Both helpers are false while over the power limit. pair() checks has() first to skip building a loadout for
+     *  non-wearers; set() does not, so its callers check has() on a member first. */
     public static boolean pair(Player p,String id){return has(p,id)&&ImplantLoadout.pair(ImplantData.loadout(p),id);}
     public static boolean set(Player p,ImplantSet set){return ImplantLoadout.complete(ImplantData.loadout(p),set);}
     /** 1.21 identifies attribute modifiers by {@link ResourceLocation}, not by UUID. */
