@@ -4,7 +4,6 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.*;
 import java.util.*;
 public final class ChamberMenu extends AbstractContainerMenu {
@@ -60,10 +59,9 @@ public final class ChamberMenu extends AbstractContainerMenu {
     /** Called by the occupied chamber each server tick. Items move only on the last one. */
     public void tickSurgery(ServerPlayer p) {
         var event=operation.tick();
-        if(event==Surgery.Event.PULSE) {
-            sound(p,SoundEvents.GRINDSTONE_USE,.25f,1.8f);
-            p.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK,pos.getX()+.5,p.getY()+operation.slot().height,pos.getZ()+.5,12,.35,.08,.35,.05);
-        } else if(event==Surgery.Event.DONE) {
+        if(event==Surgery.Event.SEAT) sound(p,SoundEvents.IRON_TRAPDOOR_CLOSE,.4f,1.4f);
+        else if(event==Surgery.Event.PULSE) sound(p,SoundEvents.GRINDSTONE_USE,.25f,1.8f);
+        else if(event==Surgery.Event.DONE) {
             if(finish(p)) sound(p,SoundEvents.BEACON_POWER_SELECT,.5f,1.5f);
             else sound(p,SoundEvents.PISTON_CONTRACT,.4f,.8f);
             operation.clear();
