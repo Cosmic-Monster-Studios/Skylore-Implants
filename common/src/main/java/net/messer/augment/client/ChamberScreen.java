@@ -81,7 +81,7 @@ public final class ChamberScreen extends AbstractContainerScreen<ChamberMenu> {
         } else if(row>=0){focus=selected;shown=choices().get(page*rows+row).id();}
         // A removal keeps showing its implant until the server takes it out.
         if(shown!=null && op!=Surgery.Op.REMOVE)worn.putString(focus.id(),shown);
-        model.focus(focus,shown!=null&&ImplantLayer.onBack(shown,focus.id()));
+        model.focus(focus,shown!=null&&ImplantModels.onBack(shown,focus.id()));
         return worn;
     }
     @Override protected void containerTick(){super.containerTick();updateButtons();}
