@@ -46,7 +46,9 @@ public final class ChamberEntity extends BlockEntity {
         if(be.occupant!=null) {
             Player player=level.getPlayerByUUID(be.occupant);
             if(player==null||!player.isAlive()||player.isSpectator()||player.distanceToSqr(pos.getX()+.5,pos.getY(),pos.getZ()+.5)>4 || (be.menuOpened && !(player.containerMenu instanceof ChamberMenu))) {be.release();return;}
-            be.elapsed++; be.openMenu(player); return;
+            be.elapsed++; be.openMenu(player);
+            if(player instanceof ServerPlayer sp && sp.containerMenu instanceof ChamberMenu menu && menu.pos.equals(pos))menu.tickSurgery(sp);
+            return;
         }
         // A saved closed state has no persistent lock; recover after restart/chunk load.
         if(state.getValue(ChamberBlock.CLOSED)) {be.setClosed(false);return;}
