@@ -35,7 +35,7 @@ public final class ChamberRenderer implements BlockEntityRenderer<ChamberEntity>
         // Before the chamber's own quads: its glass writes depth and would hide them.
         var scene=SurgeryScene.in(be,partial);
         for(boolean back:new boolean[]{false,true}){
-            if(scene!=null&&scene.back()==back){var patient=be.patient();SurgeryArms.draw(pose,buffers,light,scene,patient==null?1:patient.getScale());}
+            if(scene!=null&&scene.back()==back)SurgeryArms.draw(pose,buffers,light,scene,be.patientScale());
             else SurgeryArms.drawParked(pose,buffers,light,back);
         }
         float closed=Mth.lerp(partial,be.previousDoor,be.door),opened=1-closed*closed*(3-2*closed);

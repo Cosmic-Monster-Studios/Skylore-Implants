@@ -87,7 +87,7 @@ final class ArmRig {
         // Held off the walls, and off the patient on their side of it.
         elbow.x=Math.clamp(elbow.x,-6.6f,6.6f);
         elbow.y=Math.clamp(elbow.y,1.6f,29.8f);
-        elbow.z=back?Math.clamp(elbow.z,high?3.9f:2.1f,5.6f):Math.clamp(elbow.z,-6.8f,high?-4:-2.1f);
+        elbow.z=back?Math.clamp(elbow.z,high?3.9f:2.1f,5.6f):Math.clamp(elbow.z,-6.3f,high?-4:-2.1f);
         return new Arm(carriage,elbow,hand,extend);
     }
 

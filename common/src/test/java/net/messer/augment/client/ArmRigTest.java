@@ -53,6 +53,13 @@ class ArmRigTest {
 
     @Test void everyPlacementIsCovered(){assertEquals(59,placements().size());}
     @Test void armsStayInsideTheChamber(){insideChamber(1);}
+    @Test void frontElbowsStayBehindTheGlass(){
+        // An elbow is drawn as a 1.7 cube, and the door's glass begins at -7.19.
+        each(.25f,1,(at,previous,pose)->{
+            if(pose.back())return;
+            for(var a:List.of(pose.claw(),pose.torch()))assertTrue(a.elbow().z-1.7f/2>=-7.19f,()->at+" elbow in the glass at "+a.elbow());
+        });
+    }
     @Test void elbowsStayOutOfThePlayer(){
         each(1,1,(at,previous,pose)->{
             for(var a:List.of(pose.claw(),pose.torch())){

@@ -84,7 +84,7 @@ base  = (side*6, clamp(goal.y+dy,6,29), railZ);   carriage = lerp(ext, (side*6,2
 hand  = carriage + lerp(ext, (-side*.9,0,0), goal-base)
 d = hand-carriage; u = d/|d|; hint = (-side,-5,0); w = normalize(hint-u*dot(hint,u))
 elbow = carriage + d/2 + w*sqrt(max(0,4.75²-|d|²/4))
-elbow clamped to x ±6.6, y 1.6..29.8, z front -6.8..(c.y>18?-4:-2.1), z back (c.y>18?3.9:2.1)..5.6
+elbow clamped to x ±6.6, y 1.6..29.8, z front -6.3..(c.y>18?-4:-2.1), z back (c.y>18?3.9:2.1)..5.6
 // while the claw is unfolding (install, T<12): implant = clawHand-(grip-implant)
 // while it carries it off after the end: implant = clawHand+(implant-clawHand at the end)*(1-ease(ended/10))
 ```
@@ -110,7 +110,7 @@ Everything is boxes textured with a plain area of `chamber_metal.png` and tinted
 
 ### In the world
 
-- When the chamber screen opens, the server turns the player to face the door, looking level. Otherwise their arms poke through the glass and the robot arms miss.
+- When the chamber screen opens, the server turns the player to face the door, looking level. Otherwise their arms poke through the glass and the robot arms miss. While the door is closed, the client eases the body of whoever stands inside and looks within 50 degrees of the door to face it too.
 - `ChamberEntity` syncs the running surgery to everyone who can see the chamber, including players who arrive midway. It is never written to disk.
 - The client counts ticks itself between updates and never passes the last tick until the server says how it ended.
 - If the patient is more than 1 block from the chamber's center, for example teleported away, the implant is no longer drawn by the animation. The arms still fold.

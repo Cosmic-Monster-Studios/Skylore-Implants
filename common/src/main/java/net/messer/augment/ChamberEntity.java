@@ -18,11 +18,13 @@ public final class ChamberEntity extends BlockEntity {
     private boolean menuOpened;
     public float door,previousDoor;
     /** Server side: the surgery running in here or null, and how the latest one ended. Never saved. */
-    private Surgery surgery;
+    Surgery surgery;
     private boolean surgeryDone;
     /** Client side: the same surgery as this client counts it. */
     public final WatchedSurgery watched=new WatchedSurgery();
-    private UUID patient;
+    /** Whoever the latest surgery is on, and on the client their size when they last stood in here. */
+    UUID patient;
+    private float patientScale=1;
     /** Client-side chambers at work, or folding their arms, by patient. In single player the server's chambers must stay out. */
     private static final Map<UUID,ChamberEntity> OPERATING=new HashMap<>();
     public ChamberEntity(BlockPos p,BlockState s) {super(Augment.CHAMBER_ENTITY.get(),p,s);}
@@ -53,16 +55,25 @@ public final class ChamberEntity extends BlockEntity {
     public static ChamberEntity operatingOn(UUID player) {return OPERATING.get(player);}
     /** Client side: when the player leaves the level these are in. */
     public static void forgetOperating() {OPERATING.clear();}
-    /** Client side: whoever the latest surgery is on, or null if this client does not see them. */
-    public Player patient() {return patient==null?null:level.getPlayerByUUID(patient);}
+    /** Client side: outlasts the patient, so that arms folding after they left do not jump. */
+    public float patientScale() {return patientScale;}
+    private void measurePatient() {if(level.getPlayerByUUID(patient) instanceof Player p && holds(p))patientScale=p.getScale();}
     /** Whether this player stands where the robot arms work. A dead one falls over, and would take the implant along. */
     public boolean holds(Player p) {return p.isAlive() && p.level()==level && p.distanceToSqr(worldPosition.getX()+.5,worldPosition.getY(),worldPosition.getZ()+.5)<=1;}
     private void tickWatched() {
         if(!watched.active())return;
         watched.tick();
-        if(!watched.active()) {OPERATING.remove(patient,this);return;}
-        // Players tick before this, so it wins over vanilla, which lets the body turn up to 50 degrees from the head.
-        if(patient() instanceof Player p && holds(p))p.yBodyRot=net.minecraft.util.Mth.rotLerp(.3f,p.yBodyRot,getBlockState().getValue(ChamberBlock.FACING).toYRot());
+        if(watched.active())measurePatient(); else OPERATING.remove(patient,this);
+    }
+    /**
+     * Client side: turns the body of whoever is shut in here to the door. Vanilla lets it stay up to 50 degrees from the head.
+     * Players tick before this, so it wins over vanilla, and someone still looking elsewhere is left alone so that the two do not fight.
+     */
+    private void faceDoor(BlockState state) {
+        if(!state.getValue(ChamberBlock.CLOSED))return;
+        float door=state.getValue(ChamberBlock.FACING).toYRot();
+        for(var p:level.players())
+            if(p.blockPosition().equals(worldPosition) && holds(p) && Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot()-door))<=50)p.yBodyRot=net.minecraft.util.Mth.rotLerp(.3f,p.yBodyRot,door);
     }
     @Override public void setRemoved() {
         super.setRemoved();
@@ -79,7 +90,7 @@ public final class ChamberEntity extends BlockEntity {
     public static void tick(Level level,BlockPos pos,BlockState state,ChamberEntity be) {
         be.previousDoor=be.door;
         be.door=net.minecraft.util.Mth.clamp(be.door+(state.getValue(ChamberBlock.CLOSED)?1f:-1f)/28f,0,1);
-        if(level.isClientSide) {be.tickWatched();return;}
+        if(level.isClientSide) {be.tickWatched();be.faceDoor(state);return;}
         if(be.cooldown>0)be.cooldown--;
         if(be.occupant!=null) {
             Player player=level.getPlayerByUUID(be.occupant);
@@ -115,10 +126,14 @@ public final class ChamberEntity extends BlockEntity {
     @Override protected void loadAdditional(CompoundTag tag,net.minecraft.core.HolderLookup.Provider registries) {
         super.loadAdditional(tag,registries);
         if(level==null||!level.isClientSide||!tag.contains("surgery"))return;
-        var s=tag.getCompound("surgery"); var op=Surgery.Op.values()[s.getByte("op")];
-        watched.update(op,BodySlot.values()[s.getByte("slot")],s.getShort("implant"),s.getByte("elapsed"),s.getBoolean("done"));
-        if(op==Surgery.Op.NONE)return;
-        OPERATING.remove(patient,this); patient=s.getUUID("patient"); OPERATING.put(patient,this);
+        var s=tag.getCompound("surgery"); read(s,watched);
+        if(!s.hasUUID("patient"))return;
+        var next=s.getUUID("patient");
+        if(!next.equals(patient)) {OPERATING.remove(patient,this); patient=next; patientScale=1;}
+        OPERATING.put(patient,this); measurePatient();
+    }
+    static void read(CompoundTag s,WatchedSurgery watched) {
+        watched.update(Surgery.Op.values()[s.getByte("op")],BodySlot.values()[s.getByte("slot")],s.getShort("implant"),s.getByte("elapsed"),s.getBoolean("done"));
     }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {return ClientboundBlockEntityDataPacket.create(this);}
 }
