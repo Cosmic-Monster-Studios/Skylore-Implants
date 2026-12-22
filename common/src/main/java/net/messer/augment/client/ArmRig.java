@@ -45,7 +45,7 @@ final class ArmRig {
         var implant=new Vector3f(start).lerp(hold,carry).lerp(c,press);
         float scale=small+(1-small)*press;
 
-        var grip=clampHand(new Vector3f(implant.x+clawSide*Math.min(dim.x*scale/2,2.2f),implant.y,hold.z));
+        var grip=clampHand(new Vector3f(Math.clamp(implant.x+clawSide*Math.min(dim.x*scale/2,2.2f),-6.8f,6.8f),implant.y,hold.z));
         var tip=new Vector3f(c.x+torchSide*Math.min(dim.x/2,2)*(offCenter?.2f:1),
             Math.min(28.4f,c.y)+1.6f*weld*(float)Math.sin(.35f*ticks),contact+out*.3f);
         boolean high=c.y>18;

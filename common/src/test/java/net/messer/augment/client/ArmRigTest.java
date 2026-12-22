@@ -93,6 +93,30 @@ class ArmRigTest {
             assertEquals(0,ArmRig.pose(REMOVE,p.bounds(),36,10,true,1).implantScale(),1e-4);
         }
     }
+    /** Where the implant is from the claw's hand, given its box on the body. */
+    private static Vector3f fromHand(ArmRig.Bounds b,ArmRig.Pose pose){
+        return new Vector3f(b.min()).add(b.max()).mul(.5f).add(pose.implantOffset()).sub(pose.claw().hand());
+    }
+    @Test void unfoldingClawCarriesTheImplant(){
+        for(var p:placements()){
+            var b=p.bounds();var held=fromHand(b,ArmRig.pose(INSTALL,b,0,-1,false,1));
+            assertTrue(Math.abs(held.x)<=2.2f+1e-3f && Math.abs(held.y)<1e-3f && Math.abs(held.z)<1e-3f,()->p+" is not in the claw "+held);
+            for(float t=0;t<12;t+=.25f)near(held,fromHand(b,ArmRig.pose(INSTALL,b,t,-1,false,1)),p+" tick "+t);
+        }
+    }
+    @Test void implantTakenAwayMovesWithTheClaw(){
+        for(var p:placements()){
+            for(int stop:new int[]{5,20,30,45,60})movesWithTheClaw(INSTALL,p,stop,false);
+            movesWithTheClaw(REMOVE,p,36,true);
+        }
+    }
+    private static void movesWithTheClaw(Op op,Placement p,int stop,boolean done){
+        var b=p.bounds();var held=fromHand(b,ArmRig.pose(op,b,stop,0,done,1));
+        for(float e=0;e<=Surgery.FOLD_TICKS;e+=.25f)near(held,fromHand(b,ArmRig.pose(op,b,stop,e,done,1)),p+" "+op+" "+stop+" ended "+e);
+    }
+    @Test void clawStaysShortOfTheSideWalls(){
+        each(.25f,1,(at,previous,pose)->assertTrue(Math.abs(pose.claw().hand().x)<=6.8f+1e-4f,()->at+" hand at "+pose.claw().hand()));
+    }
     @Test void finishedInstallFlashesOnce(){
         var b=placements().get(0).bounds();
         for(int t=0;t<=60;t++)assertEquals(0,ArmRig.pose(INSTALL,b,t,-1,false,1).flash());
@@ -102,9 +126,13 @@ class ArmRigTest {
         assertEquals(0,ArmRig.pose(REMOVE,b,36,0,true,1).flash());
     }
     @Test void refusedInstallNeverFlashes(){
-        for(var p:placements())for(int stop:new int[]{5,20,45,60}){
-            for(int e=0;e<=10;e++)assertEquals(0,ArmRig.pose(INSTALL,p.bounds(),stop,e,false,1).flash());
-            assertEquals(0,ArmRig.pose(INSTALL,p.bounds(),stop,10,false,1).implantScale(),1e-4);
+        for(var p:placements())for(int stop:new int[]{5,20,30,45,60}){
+            float last=1;
+            for(float e=0;e<=10;e+=.25f){
+                var pose=ArmRig.pose(INSTALL,p.bounds(),stop,e,false,1);assertEquals(0,pose.flash());
+                assertTrue(pose.implantScale()<=last+1e-4f,p+" "+stop+" grows at "+e);last=pose.implantScale();
+            }
+            assertEquals(0,last,1e-4);
         }
     }
     @Test void cancelledRemovalPutsItBack(){
