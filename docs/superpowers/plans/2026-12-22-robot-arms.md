@@ -177,7 +177,7 @@ Paths in the tasks are relative to `common/src/main/java/net/messer/augment/`. `
 - `ImplantModels.get(String id)`: `Model` or null; `static boolean onBack(String id,String slotId)`; `static ArmRig.Bounds bounds(String id,String slotId)`: chamber space, or null without a model
 - `ArmRig`, using only JOML and `Surgery.Op`:
   - `record Bounds(Vector3f min,Vector3f max,boolean back)`
-  - `record Arm(Vector3f carriage,Vector3f elbow,Vector3f hand)`
+  - `record Arm(Vector3f carriage,Vector3f elbow,Vector3f hand,float extension)`
   - `record Pose(boolean back,Arm claw,int clawSide,Arm torch,int torchSide,Vector3f implantOffset,float implantScale,boolean implantShown,float flash)`; `implantOffset` is measured from the implant's place on the body
   - `static Pose pose(Surgery.Op op,Bounds bounds,float ticks,float ended,boolean done,float patientScale)`; `ended` is -1 while running, then 0 to 10
   - `static Arm parked(int side,boolean back)`
@@ -215,9 +215,9 @@ Paths in the tasks are relative to `common/src/main/java/net/messer/augment/`. `
 **Interfaces:**
 - Consumes: `ArmRig`, `ImplantModels.bounds`, `Surgery.sincePulse`, `Surgery.FOLD_TICKS`
 - Produces:
-  - `record SurgeryScene(Surgery.Op op,BodySlot slot,String implant,float ticks,float ended,boolean done)` with `ArmRig.Pose pose(float patientScale)`; `implant` is null when unknown
+  - `record SurgeryScene(Surgery.Op op,BodySlot slot,String implant,float ticks,float ended,boolean done,boolean onScreen)` with `ArmRig.Pose pose(float patientScale)`; `implant` is null when unknown
   - `static SurgeryScene SurgeryScene.override`; `static SurgeryScene SurgeryScene.of(Player p)`: the override if set, otherwise null until Task 4
-  - `static void SurgeryArms.draw(PoseStack pose,MultiBufferSource buffers,int light,SurgeryScene scene,float patientScale,float railsOut)`, in chamber space divided by 16; `railsOut` is 0 in place and 1 fully out
+  - `static void SurgeryArms.draw(PoseStack pose,MultiBufferSource buffers,int light,SurgeryScene scene,float patientScale)`, in chamber space divided by 16; the scene's `onScreen` decides whether the rails slide
   - `static void SurgeryArms.drawParked(PoseStack pose,MultiBufferSource buffers,int light,boolean back)`
 
 - [ ] **Step 1: Draw the arms** in `SurgeryArms`, as in the Design tables. Sparks use a random seed taken from the burst's tick, so every client and frame agrees.

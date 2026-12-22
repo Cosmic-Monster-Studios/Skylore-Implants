@@ -220,3 +220,96 @@ install and 20 after a removal, and will see 14 synced values on the chamber men
 - That the state after removals survives a restart.
 - A placeholder implant's tooltip.
 
+# 0.4.0: robot arm surgery
+
+Checked on 2026-12-22 against **Minecraft 1.21.1, NeoForge 21.1.248**, with the same kind of setup as
+0.3.0: development clients joined to a development dedicated server on virtual displays, then the
+packaged jar.
+
+## Build and unit tests
+
+`gradlew :neoforge:clean :neoforge:build` succeeds and produces `skylore-implants-neoforge-0.4.0+1.21.1.jar`.
+62 tests, 0 failures: `ImplantLoadoutTest` 17, `SurgeryTest` 7, `ArmRigTest` 19, `SurgerySceneTest` 7,
+`WatchedSurgeryTest` 9, `ChamberSyncTest` 3.
+
+## Packaged jar and mismatched versions
+
+SHA-256 of the jar: `ee1c58556807d48836fd9d2b6902f8de55d7ff1a366e6db6e4733ba740bb9a09`. It was loaded from the
+`mods` folder of a server and two clients with none of the project's own classes, still through the
+development launcher.
+
+| Check | Observed |
+| --- | --- |
+| logs of the server and both clients | no errors from the mod |
+| removal (Cybernetic Spine) | ran to the end; slot empty, item returned, buttons usable again |
+| install (Power Core) | arms carried it in, pressed it on and welded it with sparks; flash, arms folded; one item used |
+| second client outside, during that install | arms, implant and sparks seen through the closed front glass |
+| original 0.3.0 jar (built from `0cbed3e`) joining that server | refused at login, naming Skylore Implants; never entered the world |
+
+As before, NeoForge's refusal text names the two network versions (2 for 0.3.0, 3 for 0.4.0) the wrong way round.
+
+## Arms on the chamber screen
+
+Frame recordings, mostly at GUI scale 2 with the wide skin.
+
+| Check | Observed |
+| --- | --- |
+| install and removal | Power Core, Cybernetic Spine, Cyber Arm on each arm, Hyper Legs on the left leg |
+| Bio Optic Eye | install on each eye, removal from the left eye |
+| GUI scale 4 | slim skin: Cyber Arm install on each arm and removal from the right, Power Core and Bio Optic Eye installs; Cybernetic Spine install and removal |
+| `/clear` mid-install | no flash, the claw took the implant away; buttons usable again |
+| Escape mid-install | item kept |
+| Hide Lightning Flashes on | no flash |
+| player scale 0.5 | arms and implant line up |
+| shaking, progress bar | the patient shook only after bursts; the bar never went backwards (client at 30 fps) |
+
+Most of these were recorded before the last changes to the arms' paths and tools, and were not all repeated.
+
+## Arms in the world, watched by a second player
+
+| Check | Observed |
+| --- | --- |
+| Power Core from the front; Cybernetic Spine through a side window | install and removal visible, sparks at every burst, flash, arms park |
+| chamber facing each of the four directions | patient faces the door, arms on the right sides |
+| second player logs in, or teleports from 1500 blocks away, about halfway through | arms within 2 to 3 ticks of the patient's screen |
+| Escape, `/kill` or `/kick` early, midway and late in an install | arms fold, no implant left behind, item still owned |
+| `/clear` mid-install | no flash, the claw takes the implant away |
+| patient teleported 20 blocks away | arms fold empty, nothing beside the patient |
+| chamber broken mid-surgery | everything gone at once, no dropped implant |
+| server stopped mid-surgery and started again | chamber opens, arms parked, slot empty, item still owned, no surgery in the block's data |
+| player scale 0.5 and 1.5, full diamond armor | line up, no crash; at 1.5 the head and shoulders stick out of the chamber; a chestplate covers a torso implant |
+| scale 0.5 patient kicked mid-weld | arms fold from the small body without a jump |
+| Cyber Arm on each arm, Cybernetic Hand on the right hand, from the front | no elbow in front of the glass |
+| patient enters looking 150 degrees away from the door | faces the door within about 0.4 s of the screen opening |
+| single player | install finishes; after Escape the patient sees their own arms fold |
+
+Apart from the teleport, the rows down to the diamond armor (and the single player row) were not repeated after
+the last changes: the front elbows' depth, how the patient is turned to the door, and how the patient's size is remembered.
+Several also ran before a dead patient's implant and a broken or unloaded chamber stopped being drawn.
+
+## Seen and left as is
+
+- A held item and the idle arm sway poke through the chamber walls.
+- At player scale 1.1 the patient crouches and the arms aim at a standing body.
+- On shrunk or enlarged players an elbow can flip over in one frame (found in a temporary unit sweep, not in game).
+- With slim arms the claw can be about half a pixel off.
+
+## Automated testing
+
+The external Marionette suite has not been run against this build. The chamber menu still has 14 synced values,
+but the suite must now wait 70 ticks after an install and 46 after a removal before the buttons work again.
+
+## Not verified
+
+- A normal (non-development) client or server installation, and any modpack.
+- Sounds by ear, including the new one when an implant seats.
+- Frame rates above 30.
+- An implant without a model in the game (unit test only).
+- A watcher changing dimension mid-surgery.
+- Two chambers at work at once (from the code, one chamber's glass hides the arms of another behind it).
+- High latency, and a real lost connection (`/kick` was used).
+- That nobody is turned while the chamber is open, or when leaning on it from outside (code reading only).
+- Hyper Legs on the right leg, and Hide Lightning Flashes as a second player.
+- The power, bonus and 0.2.0-world checks of 0.3.0 were not repeated.
+- The rest of the 0.3.0 "Not verified" list above is still open, except that a second player has now seen
+  sparks from the side as well as the front.

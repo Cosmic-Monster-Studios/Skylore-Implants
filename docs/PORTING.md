@@ -25,12 +25,18 @@ Everything loader-specific lives in `neoforge/`. A second loader has to supply t
 | Shield disabling | `AttackEntityEvent` before blocked-hit damage | Disable blocking shields for five seconds on an eligible melee hit |
 | Food and drawing | `LivingEntityUseItemEvent.Finish` and `.Tick` | Add food after consumption; reduce bow/crossbow draw time to 85%, once per item-use tick |
 | Toxin immunity and targeting | `MobEffectEvent.Applicable` and `LivingChangeTargetEvent` | Reject poison, notify Giga Ear once when targeted, and reject sneaking Sensory Module users for wardens |
-| Client registration | `@EventBusSubscriber(value = Dist.CLIENT)`: `RegisterMenuScreensEvent`, `FMLClientSetupEvent`, `RegisterKeyMappingsEvent`, `ViewportEvent.ComputeFov`, `RenderGuiEvent.Post`, `ClientTickEvent.Post`, `ClientPlayerNetworkEvent.LoggingOut` | Register the screen, renderer, keybind, FOV modifier, HUD and target-health display on the client only |
+| Client registration | `@EventBusSubscriber(value = Dist.CLIENT)`: `RegisterMenuScreensEvent`, `FMLClientSetupEvent`, `RegisterKeyMappingsEvent`, `ViewportEvent.ComputeFov`, `RenderGuiEvent.Post`, `ClientTickEvent.Post`, `ClientPlayerNetworkEvent.LoggingOut`, `LevelEvent.Unload` | Register the screen, renderer, keybind, FOV modifier, HUD and target-health display on the client only; call `ChamberEntity.forgetOperating` on logout and when a client level unloads, which clears the list of running surgeries |
 | Creative tab | `DeferredRegister<CreativeModeTab>` with `CreativeModeTab.builder()` | Create an equivalent tab using the loader API |
 
-The common mixins implement orb XP, movement hunger, negative-effect duration, game-event silence, Warden eligibility, ore drops, client item/orb outlines, and hiding capes in the chamber view (client). Ore detection uses the `c:ores` common tag, falling back to the legacy `forge:ores` so packs that still define it keep working.
+The common mixins implement orb XP, movement hunger, negative-effect duration, game-event silence, Warden eligibility, ore drops, client item/orb outlines, hiding capes in the chamber view (client), and shaking the patient after each spark burst (`PatientShakeMixin`, client). Ore detection uses the `c:ores` common tag, falling back to the legacy `forge:ores` so packs that still define it keep working.
 
 NeoForge 1.20.2 and later run mods on official Mojang names, so the mixin configuration carries **no refmap** and its `compatibilityLevel` is `JAVA_21`. Mixin targets are written against official names in both the annotation values and the descriptors. A Fabric port needs its own intermediary-mapped refmap and a remap step.
+
+## Watching a surgery
+
+The server runs the surgery in the chamber menu. So that others can see it, `ChamberEntity` puts a `surgery` compound (operation, slot, elapsed ticks, implant index, how the last one ended, patient UUID) in its update tag. It is always there, because clients ignore an empty tag. It is never saved: a surgery does not survive the menu that runs it. The client counts the ticks itself between messages (`WatchedSurgery`) and holds at the last tick until the server says how it ended, so both sides must agree on the timings; raise the network version when they change.
+
+The robot arms are computed in `ArmRig`, placed by `SurgeryScene` and drawn by `SurgeryArms`, from both the chamber's block renderer and the chamber screen. `ChamberRenderer.getRenderBoundingBox`, which makes the chamber two blocks high for culling, overrides a NeoForge extension method; a port must replace it.
 
 ## What the 1.21.1 port changed
 
@@ -55,7 +61,7 @@ Version-level changes that are not loader-specific, all of which are in the shar
 
 `data/augment_implants.dat` in the overworld holds one compound per player UUID. Keys are the ten body-slot IDs and underscore-prefixed internal XP/cooldown fields. Slot values are `ItemStack.CODEC` output, so they are 1.21 item-component compounds rather than 1.20.1 legacy NBT. Keep IDs stable and migrate explicitly if the shape changes again. A 1.20.1 player file is not read by this build; the slots would have to be re-encoded.
 
-Only the server accepts installs/removals. It checks the open chamber, occupant UUID, living player, proximity, item ownership, compatible slot, vacancy and power. Installs and removals are a timed surgery (40 and 20 ticks): the server checks at the click and again at the end, where a removal also requires the slot to still hold the same implant, and only then does one item move. The menu button protocol uses IDs 0–9 for selecting the target slot, 10–19 for removal, and 32–71 for installing the catalog entry. This stays inside the signed-byte button packet. Preserve ordered delivery, or replace it with one validated custom packet when extending the catalog beyond 96 entries.
+Only the server accepts installs/removals. It checks the open chamber, occupant UUID, living player, proximity, item ownership, compatible slot, vacancy and power. Installs and removals are a timed surgery (60 and 36 ticks): the server checks at the click and again at the end, where a removal also requires the slot to still hold the same implant, and only then does one item move. The menu button protocol uses IDs 0–9 for selecting the target slot, 10–19 for removal, and 32–71 for installing the catalog entry. This stays inside the signed-byte button packet. Preserve ordered delivery, or replace it with one validated custom packet when extending the catalog beyond 96 entries.
 
 Chamber occupancy is deliberately transient. Chunk reloads and restarts recover a saved closed state to an unlocked door. GUI close, disconnect, death, teleport-away and block removal release occupancy. Do not persist an exclusive lock without a recovery path.
 
