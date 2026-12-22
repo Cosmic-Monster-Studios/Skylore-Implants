@@ -93,3 +93,58 @@ Not covered: a dedicated server, other NeoForge 21.1.x builds, other modpacks, m
 non-creative play, and the effects that need a mob or a fight to observe (shield disabling, Warden
 targeting, ore bonus drops, fall damage, bow draw speed). Those code paths compile and are wired to
 the same events as the tested ones, but they were not exercised here.
+
+# 0.3.0: power and set bonuses
+
+Checked on 2026-12-22 against **Minecraft 1.21.1, NeoForge 21.1.248**, using a development client
+(`:neoforge:runClient`) joined to a development dedicated server (`:neoforge:runServer`) on a virtual
+display. The packaged jar was built but not installed or loaded in a game.
+
+## Build and unit tests
+
+`gradlew :neoforge:build` succeeds and produces `skylore-implants-neoforge-0.3.0+1.21.1.jar`.
+`ImplantLoadoutTest`: 12 tests, 0 failures.
+
+## A world saved by 0.2.0
+
+In a build of 0.2.0 (commit `9ccfc66`), eight implants were installed through the chamber: Nano
+Processor, Nano Skin, two Hyper Legs, two Bio Optic Eyes, Nano Weave Muscle and Plasma Pulse Arm
+(17 power). The server was stopped, and that world was opened with the new code.
+
+| Check | Observed |
+| --- | --- |
+| meter and footer | red `17 / 12`, "Over power limit" warning, 8 of 10 slots filled |
+| single effects still work | movement speed 0.12, armor 2, knockback resistance 0.25, Night Vision |
+| pair and set bonuses paused | speed not 0.13, armor not 4, Blindness could be applied |
+| server refuses an install while over the limit | with the client's own check temporarily removed, clicking Install left the Cybernetic Hand in the inventory and the slot empty |
+| removal | both eyes and one arm implant returned to the inventory |
+| bonuses return once it fits | at `11 / 12`: speed 0.13, armor 4 |
+| server log | no client-class errors |
+
+In a second copy of the same save, the Nano Skin entry was renamed to an implant ID that does not exist.
+The server started, the chamber opened, the slot read Empty and counted 0 power (`15 / 12`), and another
+implant could be removed. The unknown entry stayed in the saved data.
+
+## Power limit and bonuses
+
+Run while the features were written, on the same kind of setup.
+
+- At a full meter the next Install button is disabled, and the server refuses a forced install. A Power
+  Core raises the supply to 18; removing it shows red over the limit and returns the core.
+- Item and chamber tooltips show power, pair and set lines. The meter and warning fit at GUI scale 4.
+- Pairs seen working: Bio Optic Eye, Digital Retina, Holo Display Arm, Hydraulic Limbs, Hyper Legs,
+  Hyper Vision Lens, Mech Tendons, Nano Weave Muscle, Optic Enhancer, Plasma Pulse Arm, and Pulse Wrist
+  (crossbow).
+- Sets seen working: Nanotech armor, Pulse Network attack speed, and Cyber Frame mining speed (by
+  timed block breaking, ordering only).
+- Removing a Power Core paused the leg and eye pair bonuses; putting it back restored them.
+
+## Not verified
+
+- The packaged jar, a production client or server, and any modpack.
+- A second player: the Servo Motor Arm shield disable (single or pair) and how others see anything.
+- Bow draw speed with the Pulse Wrist (only a crossbow was tried).
+- Exact mining multipliers, and Cybernetic Hand on its own.
+- The over-limit pause for the client-side zoom and target display.
+- A placeholder implant's tooltip.
+

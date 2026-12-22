@@ -14,10 +14,14 @@ The 1.20.1 Forge build this replaces lived on Architectury API. That dependency 
 2. Place it on a floor with two free blocks above the floor. The doorway faces you.
 3. Carry an implant and walk into the chamber. The six door leaves close over 1.4 seconds, then the augmentation screen opens.
 4. Select **head, torso, right/left eye, right/left hand, right/left arm, or right/left leg**. Hover an implant to read its effect. The list shows all compatible implants and how many you carry.
-5. Install consumes one item. Each body slot holds one implant. Remove returns that item with its data components intact; a full inventory drops the returned item at your position.
+5. Install consumes one item. Each body slot holds one implant, and each implant draws power from a limited supply (see below). Remove returns that item with its data components intact; a full inventory drops the returned item at your position.
 6. Choose **Finish & exit**, or press Escape, to reopen the chamber. Walk out through the front.
 
 The left panel displays your actual player model with a short zoom-in transition. Hyper Vision Lens uses **Z** to zoom while playing; rebind it in Controls. Installed implants survive death, dimension travel, and restarts.
+
+**Power.** You have 12 power; a Power Core raises it to 18 and a Techno Core to 15. The meter at the top of the chamber screen shows draw and supply, and an install that would not fit is refused. Implants already installed never switch off: if you are over the limit (for example after updating a world from 0.2.0) you keep every effect and can remove implants, but cannot install anything that draws power until you fit.
+
+**Bonuses.** The same implant on both sides of one body part can earn a pair bonus, and three themed sets (Nanotech, Cyber Frame, Pulse Network) earn a set bonus. Both pause while you are over the limit. Item tooltips show each implant's power, pair and set; the [catalog](docs/IMPLANTS.md) lists them all.
 
 Every installed implant shows on your body, and other players see it too. Each one sits on the body part it is installed in and moves with it. Implants fit under worn armour, so a helmet, chestplate, leggings or boots hide them. Lights on the implants glow in the dark.
 
@@ -33,7 +37,7 @@ With Java 21 selected:
 ./gradlew.bat build
 ```
 
-The installable jar is `neoforge/build/libs/skylore-implants-neoforge-0.2.0+1.21.1.jar`. The `-sources.jar` is for development. Gradle resolves Minecraft and NeoForge through the ModDevGradle plugin from the official NeoForged Maven repository.
+The installable jar is `neoforge/build/libs/skylore-implants-neoforge-0.3.0+1.21.1.jar`. The `-sources.jar` is for development. Gradle resolves Minecraft and NeoForge through the ModDevGradle plugin from the official NeoForged Maven repository.
 
 ## Run the development client
 
