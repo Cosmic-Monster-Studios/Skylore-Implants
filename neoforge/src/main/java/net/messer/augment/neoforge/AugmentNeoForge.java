@@ -48,19 +48,21 @@ public final class AugmentNeoForge {
         };
         Platform.attributes=p->{
             var add=AttributeModifier.Operation.ADD_VALUE; var mul=AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
-            double hydraulic=ImplantEffects.has(p,"hydraulic_limbs")?.5:0;
+            double hydraulic=ImplantEffects.pair(p,"hydraulic_limbs")?.75:ImplantEffects.has(p,"hydraulic_limbs")?.5:0;
             ImplantEffects.modifier(p,Attributes.BLOCK_INTERACTION_RANGE,"block_reach",hydraulic+(ImplantEffects.has(p,"neural_interface")?1:0),add);
             ImplantEffects.modifier(p,Attributes.ENTITY_INTERACTION_RANGE,"entity_reach",hydraulic,add);
             ImplantEffects.modifier(p,Attributes.STEP_HEIGHT,"step",hydraulic>0?.4:0,add);
-            ImplantEffects.modifier(p,NeoForgeMod.SWIM_SPEED,"swim",(ImplantEffects.has(p,"synthetic_lungs")?.3:0)+(ImplantEffects.has(p,"mech_tendons")?.15:0),mul);
+            ImplantEffects.modifier(p,NeoForgeMod.SWIM_SPEED,"swim",(ImplantEffects.has(p,"synthetic_lungs")?.3:0)+(ImplantEffects.pair(p,"mech_tendons")?.25:ImplantEffects.has(p,"mech_tendons")?.15:0),mul);
         };
         NeoForge.EVENT_BUS.register(this);
     }
 
     private void payloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(Loadout.TYPE,Loadout.STREAM_CODEC,
+        // Network version: also covers the synced data, the chamber menu's values, the catalog order, the power values
+        // and the surgery timings, which the client counts itself; raise it when any changes.
+        event.registrar("3").playToClient(Loadout.TYPE,Loadout.STREAM_CODEC,
             (msg,ctx)->ctx.enqueueWork(()->ImplantData.client=msg.data()));
-        event.registrar("1").playToClient(Worn.TYPE,Worn.STREAM_CODEC,
+        event.registrar("3").playToClient(Worn.TYPE,Worn.STREAM_CODEC,
             (msg,ctx)->ctx.enqueueWork(()->ImplantData.worn(msg.player(),msg.slots())));
     }
 
@@ -109,18 +111,19 @@ public final class AugmentNeoForge {
     }}
     @SubscribeEvent public void shield(AttackEntityEvent e){
         // Shields reject damage before the incoming-damage event; disable them at the attack path.
-        if(ImplantEffects.has(e.getEntity(),"servo_motor_arm") && e.getTarget() instanceof Player victim && victim.isBlocking()) {
-            victim.getCooldowns().addCooldown(victim.getUseItem().getItem(),100);victim.stopUsingItem();victim.level().broadcastEntityEvent(victim,(byte)30);
-        }
+        ImplantEffects.disableShield(e.getEntity(),e.getTarget());
     }
     @SubscribeEvent public void poison(MobEffectEvent.Applicable e){
-        if(e.getEntity() instanceof Player p && ImplantEffects.has(p,"augment_shield") && e.getEffectInstance().getEffect().value()==MobEffects.POISON.value())
+        if(!(e.getEntity() instanceof Player p))return;
+        var effect=e.getEffectInstance().getEffect().value();
+        if(effect==MobEffects.POISON.value() && ImplantEffects.has(p,"augment_shield")
+            || (effect==MobEffects.BLINDNESS.value() || effect==MobEffects.DARKNESS.value()) && ImplantEffects.pair(p,"bio_optic_eye"))
             e.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
     }
     @SubscribeEvent public void food(LivingEntityUseItemEvent.Finish e){if(e.getEntity() instanceof ServerPlayer p && e.getItem().has(net.minecraft.core.component.DataComponents.FOOD) && ImplantEffects.has(p,"energy_converter"))p.getFoodData().eat(2,0);}
     @SubscribeEvent public void draw(LivingEntityUseItemEvent.Tick e){
         if(e.getEntity() instanceof Player p && (e.getItem().getItem() instanceof BowItem || e.getItem().getItem() instanceof CrossbowItem) && ImplantEffects.has(p,"pulse_wrist")) {
-            double credit=drawCredit.getOrDefault(p,0.0)+1.0/.85-1.0;int extra=(int)credit;
+            double credit=drawCredit.getOrDefault(p,0.0)+1.0/(ImplantEffects.pair(p,"pulse_wrist")?.75:.85)-1.0;int extra=(int)credit;
             drawCredit.put(p,credit-extra);e.setDuration(Math.max(1,e.getDuration()-extra));
         }
     }

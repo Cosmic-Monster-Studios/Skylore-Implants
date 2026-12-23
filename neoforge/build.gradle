@@ -14,6 +14,7 @@ sourceSets.main {
     java.srcDirs += rootProject.file('common/src/main/java')
     resources.srcDirs += rootProject.file('common/src/main/resources')
 }
+sourceSets.test.java.srcDirs += rootProject.file('common/src/test/java')
 
 neoForge {
     version = project.neoforge_version
@@ -22,6 +23,11 @@ neoForge {
         augment {
             sourceSet sourceSets.main
         }
+    }
+
+    unitTest {
+        enable()
+        testedMod = mods.augment
     }
 
     runs {
@@ -43,3 +49,12 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 21
 }
+
+repositories { mavenCentral() }
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test { useJUnitPlatform() }

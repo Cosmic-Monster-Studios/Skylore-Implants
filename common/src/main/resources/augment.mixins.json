@@ -13,7 +13,10 @@
     "OreDropsMixin"
   ],
   "client": [
-    "EntityGlowMixin"
+    "EntityGlowMixin",
+    "CapeLayerMixin",
+    "PatientShakeMixin",
+    "HeldItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1

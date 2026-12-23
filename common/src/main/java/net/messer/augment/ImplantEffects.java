@@ -21,6 +21,10 @@ import java.util.*;
 public final class ImplantEffects {
     private static final Map<Player,Map<Holder<MobEffect>,MobEffectInstance>> OWNED=new WeakHashMap<>();
     public static boolean has(Player p,String id){return ImplantData.has(p,id);}
+    /** Both helpers are false while over the power limit. pair() checks has() first to skip building a loadout for
+     *  non-wearers; set() does not, so its callers check has() on a member first. */
+    public static boolean pair(Player p,String id){return has(p,id)&&ImplantLoadout.pair(ImplantData.loadout(p),id);}
+    public static boolean set(Player p,ImplantSet set){return ImplantLoadout.complete(ImplantData.loadout(p),set);}
     /** 1.21 identifies attribute modifiers by {@link ResourceLocation}, not by UUID. */
     public static void modifier(Player p,Holder<Attribute> attr,String key,double amount,AttributeModifier.Operation operation) {
         var instance=p.getAttribute(attr); if(instance==null)return;
@@ -33,12 +37,12 @@ public final class ImplantEffects {
     public static void attributes(Player p) {
         var add=AttributeModifier.Operation.ADD_VALUE; var multiply=AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
         modifier(p,Attributes.MAX_HEALTH,"heart",has(p,"synthetic_heart")?2:0,add);
-        modifier(p,Attributes.ARMOR,"skin",has(p,"nano_skin")?2:0,add);
+        modifier(p,Attributes.ARMOR,"skin",(has(p,"nano_skin")?2:0)+(has(p,"nano_processor")&&set(p,ImplantSet.NANO)?2:0),add);
         modifier(p,Attributes.ARMOR_TOUGHNESS,"core",has(p,"techno_core")?1:0,add);
         modifier(p,Attributes.ATTACK_DAMAGE,"arms",ImplantData.count(p,"cyber_arm")+(has(p,"mech_jaw")&&p.getMainHandItem().isEmpty()?1:0),add);
-        modifier(p,Attributes.ATTACK_SPEED,"impulse",has(p,"impulse_booster")?.15:0,multiply);
-        modifier(p,Attributes.MOVEMENT_SPEED,"legs",has(p,"hyper_legs")?.2:0,multiply);
-        modifier(p,Attributes.KNOCKBACK_RESISTANCE,"structure",(has(p,"bio_skeleton")?.2:0)+(has(p,"nano_weave_muscle")?.25:0),add);
+        modifier(p,Attributes.ATTACK_SPEED,"impulse",(has(p,"impulse_booster")?.15:0)+(has(p,"pulse_wrist")&&set(p,ImplantSet.PULSE)?.1:0),multiply);
+        modifier(p,Attributes.MOVEMENT_SPEED,"legs",pair(p,"hyper_legs")?.3:has(p,"hyper_legs")?.2:0,multiply);
+        modifier(p,Attributes.KNOCKBACK_RESISTANCE,"structure",(has(p,"bio_skeleton")?.2:0)+(pair(p,"nano_weave_muscle")?.35:has(p,"nano_weave_muscle")?.25:0),add);
         Platform.attributes.accept(p);
         if(p.getHealth()>p.getMaxHealth())p.setHealth(p.getMaxHealth());
     }
@@ -46,7 +50,7 @@ public final class ImplantEffects {
         if(has(p,"mech_jaw")&&p.getMainHandItem().isEmpty()) {
             speed=Math.max(speed,Math.max(new ItemStack(Items.STONE_PICKAXE).getDestroySpeed(state),Math.max(new ItemStack(Items.STONE_AXE).getDestroySpeed(state),new ItemStack(Items.STONE_SHOVEL).getDestroySpeed(state))));
         }
-        return speed*(1+.15f*ImplantData.count(p,"cybernetic_hand")+(has(p,"mech_tendons")?.1f:0));
+        return speed*(1+.15f*ImplantData.count(p,"cybernetic_hand")+(pair(p,"mech_tendons")?.15f:has(p,"mech_tendons")?.1f:0)+(has(p,"cyber_brain")&&set(p,ImplantSet.CYBER)?.1f:0));
     }
     public static boolean stoneHarvest(Player p,BlockState state) {
         return has(p,"mech_jaw")&&p.getMainHandItem().isEmpty() &&
@@ -61,9 +65,12 @@ public final class ImplantEffects {
     }
     public static void melee(Player p,Entity target) {
         if(p.level().isClientSide)return;
-        if(has(p,"plasma_pulse_arm"))target.igniteForSeconds(2);
+        if(has(p,"plasma_pulse_arm"))target.igniteForSeconds(pair(p,"plasma_pulse_arm")?4:2);
+        disableShield(p,target);
+    }
+    public static void disableShield(Player p,Entity target) {
         if(has(p,"servo_motor_arm")&&target instanceof Player victim&&victim.isBlocking()) {
-            var shield=victim.getUseItem().getItem(); victim.getCooldowns().addCooldown(shield,100); victim.stopUsingItem(); victim.level().broadcastEntityEvent(victim,(byte)30);
+            var shield=victim.getUseItem().getItem(); victim.getCooldowns().addCooldown(shield,pair(p,"servo_motor_arm")?160:100); victim.stopUsingItem(); victim.level().broadcastEntityEvent(victim,(byte)30);
         }
     }
     private static void effect(Player p,Holder<MobEffect> effect,boolean active) {
@@ -88,6 +95,7 @@ public final class ImplantEffects {
         // Regeneration I's vanilla interval is 50 ticks. Avoid resetting its phase each tick.
         effect(p,MobEffects.REGENERATION,has(p,"nano_bloodstream")&&p.getHealth()<=6);
         if(has(p,"augment_shield"))p.removeEffect(MobEffects.POISON);
+        if(pair(p,"bio_optic_eye")){p.removeEffect(MobEffects.BLINDNESS);p.removeEffect(MobEffects.DARKNESS);}
         if(has(p,"bio_feedback_system")&&p.tickCount%300==0&&p.getFoodData().getFoodLevel()<=6)p.getFoodData().eat(1,0);
         if(has(p,"quantum_interface")&&p.fallDistance>3 && !p.onGround() && !p.isFallFlying()) {
             var data=ImplantData.slots(p); long now=p.level().getGameTime();
@@ -100,14 +108,16 @@ public final class ImplantEffects {
                 if(delta.lengthSqr()>0.3 && p.hasLineOfSight(e)) e.setDeltaMovement(delta.normalize().scale(.18));
             }
         }
-        if(p.tickCount%10==0 && has(p,"digital_retina"))
-            for(var e:p.level().getEntitiesOfClass(Monster.class,p.getBoundingBox().inflate(16),m->m.distanceToSqr(p)<=256)) e.addEffect(new MobEffectInstance(MobEffects.GLOWING,15,0,true,false));
+        if(p.tickCount%10==0 && has(p,"digital_retina")) {
+            int range=pair(p,"digital_retina")?24:16;
+            for(var e:p.level().getEntitiesOfClass(Monster.class,p.getBoundingBox().inflate(range),m->m.distanceToSqr(p)<=range*range)) e.addEffect(new MobEffectInstance(MobEffects.GLOWING,15,0,true,false));
+        }
         if(p.tickCount%20==0 && p.isShiftKeyDown() && has(p,"optic_enhancer")) {
-            var origin=p.blockPosition();
+            var origin=p.blockPosition(); boolean paired=pair(p,"optic_enhancer");
             for(var pos:BlockPos.betweenClosed(origin.offset(-12,-12,-12),origin.offset(12,12,12))) {
                 if(pos.distSqr(origin)>144 || !p.level().hasChunkAt(pos))continue;
                 var b=p.level().getBlockState(pos).getBlock();
-                if(b instanceof ChestBlock || b instanceof BarrelBlock || b instanceof SpawnerBlock)
+                if(b instanceof ChestBlock || b instanceof BarrelBlock || b instanceof SpawnerBlock || paired && (b instanceof EnderChestBlock || b instanceof ShulkerBoxBlock))
                     p.serverLevel().sendParticles(p,ParticleTypes.END_ROD,true,pos.getX()+.5,pos.getY()+1.05,pos.getZ()+.5,2,.15,.1,.15,0);
             }
         }

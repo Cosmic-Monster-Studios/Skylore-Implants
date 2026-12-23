@@ -1,6 +1,9 @@
 package net.messer.augment;
+import com.mojang.serialization.DynamicOps;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.*;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -20,15 +23,22 @@ public final class ImplantData extends SavedData {
     public static ItemStack stack(Player p,BodySlot slot) {
         var tag=slots(p).get(slot.id());
         if(!(tag instanceof CompoundTag compound)) return ItemStack.EMPTY;
-        return ItemStack.CODEC.parse(NbtOps.INSTANCE,compound).result().orElse(ItemStack.EMPTY);
+        // A component that no longer decodes must not hide the implant, since loadout() and count() read only the ID.
+        return ItemStack.CODEC.parse(ops(p),compound).result().orElseGet(()->BuiltInRegistries.ITEM
+            .getOptional(ResourceLocation.tryParse(compound.getString("id"))).map(ItemStack::new).orElse(ItemStack.EMPTY));
     }
-    public static void store(Player p,BodySlot slot,ItemStack stack) {
-        if(stack.isEmpty()) { slots(p).remove(slot.id()); return; }
-        ItemStack.CODEC.encodeStart(NbtOps.INSTANCE,stack).result().ifPresent(tag->slots(p).put(slot.id(),tag));
+    /** False, with nothing written, if the stack cannot be saved; the caller must then keep the item. */
+    public static boolean store(Player p,BodySlot slot,ItemStack stack) {
+        if(stack.isEmpty()) { slots(p).remove(slot.id()); return true; }
+        var tag=ItemStack.CODEC.encodeStart(ops(p),stack).result();
+        tag.ifPresent(saved->slots(p).put(slot.id(),saved));
+        return tag.isPresent();
     }
+    /** Enchantments and other registry-bound components only encode with registry context. */
+    private static DynamicOps<Tag> ops(Player p) { return p.registryAccess().createSerializationContext(NbtOps.INSTANCE); }
     public static String id(ItemStack stack) {
         if(stack.isEmpty()) return "";
-        var key=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        var key=BuiltInRegistries.ITEM.getKey(stack.getItem());
         return key.getNamespace().equals(Augment.ID)?key.getPath():"";
     }
     public static int count(Player p,String id) {
@@ -36,6 +46,12 @@ public final class ImplantData extends SavedData {
         int n=0; for(var s:BodySlot.values()) if(slots.getCompound(s.id()).getString("id").equals(key)) n++; return n;
     }
     public static boolean has(Player p,String id) { return count(p,id)>0; }
+    /** Slot to implant id, read from the saved tags without decoding any stack. */
+    public static Map<BodySlot,String> loadout(Player p) {
+        var slots=slots(p); var out=new EnumMap<BodySlot,String>(BodySlot.class); String prefix=Augment.ID+":";
+        for(var s:BodySlot.values()) { String key=slots.getCompound(s.id()).getString("id"); if(key.startsWith(prefix)) out.put(s,key.substring(prefix.length())); }
+        return out;
+    }
     /** Client copy of what every nearby player wears, slot id to implant id, for rendering. */
     private static final Map<UUID,CompoundTag> WORN=new HashMap<>();
     public static CompoundTag worn(UUID player) { return WORN.getOrDefault(player,new CompoundTag()); }

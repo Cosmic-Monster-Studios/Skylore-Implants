@@ -23,10 +23,19 @@ public final class Augment {
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<ChamberEntity>> CHAMBER_ENTITY=BLOCK_ENTITIES.register("modification_chamber",()->BlockEntityType.Builder.of(ChamberEntity::new,CHAMBER.get()).build(null));
     public static final DeferredHolder<MenuType<?>,MenuType<ChamberMenu>> CHAMBER_MENU=MENUS.register("modification_chamber",()->new MenuType<>(ChamberMenu::new,FeatureFlags.DEFAULT_FLAGS));
     public static final Map<String,DeferredHolder<Item,Item>> IMPLANTS=new LinkedHashMap<>();
+    /** Power cost, pair bonus and set membership, shared by the item and chamber tooltips. */
+    public static List<Component> powerLines(ImplantCatalog.Definition d) {
+        var lines=new ArrayList<Component>();
+        lines.add(Component.literal(d.supply()>0?"Power supply: +"+d.supply():"Power: "+d.power()).withStyle(ChatFormatting.GOLD));
+        if(d.pair()!=null) lines.add(Component.literal("Pair: "+d.pair()).withStyle(ChatFormatting.GREEN));
+        for(var set:ImplantSet.values()) if(set.needs.stream().anyMatch(any->any.contains(d.id()))) lines.add(Component.literal(set.label+" set: "+set.bonus).withStyle(ChatFormatting.LIGHT_PURPLE));
+        return lines;
+    }
     public static void init(IEventBus bus) {
         for(var d:ImplantCatalog.ALL) IMPLANTS.put(d.id(),ITEMS.register(d.id(),()->new Item(new Item.Properties().stacksTo(16)) {
             @Override public void appendHoverText(ItemStack stack,Item.TooltipContext context,List<Component> lines,TooltipFlag flag) {
                 for(String line:d.description().split("\\n")) if(!line.isBlank()) lines.add(Component.literal(line).withStyle(d.placeholder()?ChatFormatting.YELLOW:ChatFormatting.GRAY));
+                lines.addAll(powerLines(d));
                 if(!d.placeholder()) lines.add(Component.literal("Install in a Modification Chamber").withStyle(ChatFormatting.AQUA));
             }
         }));

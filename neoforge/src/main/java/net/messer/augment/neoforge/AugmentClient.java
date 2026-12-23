@@ -13,6 +13,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
@@ -28,7 +29,9 @@ public final class AugmentClient {
     @SubscribeEvent public static void layers(EntityRenderersEvent.AddLayers e){
         for(var skin:e.getSkins())if(e.getSkin(skin) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer r)r.addLayer(new ImplantLayer(r));
     }
-    @SubscribeEvent public static void fov(ViewportEvent.ComputeFov e){var mc=Minecraft.getInstance();if(mc.player!=null && mc.screen==null && ZOOM.isDown() && ImplantEffects.has(mc.player,"hyper_vision_lens"))e.setFOV(e.getFOV()*.22);}
+    @SubscribeEvent public static void beforePlayer(RenderPlayerEvent.Pre e){PatientPose.before((net.minecraft.client.player.AbstractClientPlayer)e.getEntity(),e.getRenderer(),e.getPoseStack());}
+    @SubscribeEvent public static void afterPlayer(RenderPlayerEvent.Post e){PatientPose.after(e.getPoseStack());}
+    @SubscribeEvent public static void fov(ViewportEvent.ComputeFov e){var mc=Minecraft.getInstance();if(mc.player!=null && mc.screen==null && ZOOM.isDown() && ImplantEffects.has(mc.player,"hyper_vision_lens"))e.setFOV(e.getFOV()*(ImplantEffects.pair(mc.player,"hyper_vision_lens")?.12:.22));}
     @SubscribeEvent public static void hud(RenderGuiEvent.Post e){var mc=Minecraft.getInstance();var p=mc.player;if(p==null||mc.screen!=null||mc.options.hideGui)return;
         if(ImplantEffects.has(p,"virtual_assistant_node")){
             long clock=(p.level().getDayTime()+6000)%24000;String time=String.format(java.util.Locale.ROOT,"%02d:%02d",clock/1000,(clock%1000)*60/1000);
@@ -38,7 +41,9 @@ public final class AugmentClient {
     }
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){var mc=Minecraft.getInstance();var p=mc.player;
         if(p!=null && p.tickCount%5==0 && ImplantEffects.has(p,"holo_display_arm") && mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity target)
-            p.displayClientMessage(Component.literal(target.getName().getString()+"  "+String.format(java.util.Locale.ROOT,"%.1f / %.1f HP",target.getHealth(),target.getMaxHealth())),true);
+            p.displayClientMessage(Component.literal(target.getName().getString()+"  "+String.format(java.util.Locale.ROOT,"%.1f / %.1f HP",target.getHealth(),target.getMaxHealth())
+                +(ImplantEffects.pair(p,"holo_display_arm")?"  "+target.getArmorValue()+" armor":"")),true);
     }
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){ImplantData.client=new CompoundTag();ImplantData.clearWorn();}
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){ImplantData.client=new CompoundTag();ImplantData.clearWorn();ChamberEntity.forgetOperating();}
+    @SubscribeEvent public static void unload(LevelEvent.Unload e){if(e.getLevel().isClientSide())ChamberEntity.forgetOperating();}
 }
